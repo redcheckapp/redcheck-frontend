@@ -1,4 +1,4 @@
-import { memo, useRef } from "react";
+import { memo, useId, useRef } from "react";
 import { Pencil, X, Type, AlignLeft, Clock3, Flag, Check, Trash2 } from "lucide-react";
 import type { SubjectWithTasks, TaskPriority } from "../types";
 import { useLanguage } from "../context/LanguageContext"; // <-- We import the context
@@ -171,6 +171,9 @@ export const TaskItem = memo(({
     // both carry over into selection mode rather than selection forcing
     // its own fixed look.
     const CheckboxGlyph = CHECKBOX_ICON_COMPONENTS[checkboxIcon];
+
+    // One TaskItem renders per task, so field ids must be unique per instance.
+    const fieldId = useId();
 
     // See LONG_PRESS_MS above. Attached to the row itself (not just the
     // checkbox) so a hold anywhere on the task — title, deadline, even the
@@ -399,10 +402,11 @@ export const TaskItem = memo(({
 
                     <div className="flex flex-col gap-3">
                         <div className="flex flex-col">
-                            <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">{t.lblTitle}</label>
+                            <label htmlFor={`${fieldId}-title`} className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">{t.lblTitle}</label>
                             <div className="relative">
                                 <Type size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-500 pointer-events-none" />
                                 <input
+                                    id={`${fieldId}-title`}
                                     type="text"
                                     name="title"
                                     value={updatedTask.title}
@@ -415,10 +419,11 @@ export const TaskItem = memo(({
 
                         <div className="flex flex-col sm:flex-row gap-3">
                             <div className="flex-1 flex flex-col">
-                                <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">{t.lblDesc}</label>
+                                <label htmlFor={`${fieldId}-description`} className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">{t.lblDesc}</label>
                                 <div className="relative">
                                     <AlignLeft size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-500 pointer-events-none" />
                                     <input
+                                        id={`${fieldId}-description`}
                                         type="text"
                                         name="description"
                                         value={updatedTask.description}
@@ -429,10 +434,11 @@ export const TaskItem = memo(({
                             </div>
 
                             <div className="flex-1 flex flex-col">
-                                <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">{t.lblDeadline}</label>
+                                <label htmlFor={`${fieldId}-deadline`} className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">{t.lblDeadline}</label>
                                 <div className="relative">
                                     <Clock3 size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-500 pointer-events-none" />
                                     <input
+                                        id={`${fieldId}-deadline`}
                                         type="datetime-local"
                                         name="deadline"
                                         value={updatedTask.deadline}
@@ -443,10 +449,11 @@ export const TaskItem = memo(({
                             </div>
 
                             <div className="flex-1 flex flex-col">
-                                <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">{t.lblPriority}</label>
+                                <label htmlFor={`${fieldId}-priority`} className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">{t.lblPriority}</label>
                                 <div className="relative">
                                     <Flag size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-500 pointer-events-none" />
                                     <select
+                                        id={`${fieldId}-priority`}
                                         name="priority"
                                         value={updatedTask.priority}
                                         onChange={handleChangeUpdateTask}

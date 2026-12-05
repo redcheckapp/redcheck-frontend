@@ -1,7 +1,7 @@
 import { Sidebar } from "../components/Sidebar";
 import { SubjectSection } from "../components/SubjectSection";
 import { OverdueSection } from "../components/OverdueSection";
-import { useState, useEffect, useMemo, useRef, useCallback, Suspense, lazy } from "react";
+import { useState, useEffect, useId, useMemo, useRef, useCallback, Suspense, lazy } from "react";
 import { Check, Coffee, Plus, Focus, LayoutGrid, Menu, Calendar, ListChecks, BarChart3, Eye, X, Search, Sparkles, CheckSquare, Trash2, Settings, Moon, Sun, Languages, Archive, HelpCircle, ArrowUpDown, MessageSquarePlus, Clock3, Repeat, Pencil, RefreshCw } from "lucide-react";
 import { ArchivedSubjectsPopover } from "../components/ArchivedSubjectsPopover";
 import type { CommandAction } from "../components/CommandPalette";
@@ -284,6 +284,8 @@ const DashboardPage = () => {
     const { theme, toggleTheme } = useTheme();
     const t = translations[language as keyof typeof translations];
     const confirm = useConfirm();
+    // Label/field ids for the new-subject form below.
+    const fieldId = useId();
 
     const [subjects, setSubjects] = useState<SubjectWithTasks[]>([]);
     const [loading, setLoading] = useState(true);
@@ -2054,9 +2056,10 @@ const DashboardPage = () => {
 
                                             <div className="flex flex-col gap-3">
                                                 <div className="flex flex-col">
-                                                    <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">{t.formName}</label>
-                                                    <input 
-                                                        type="text" 
+                                                    <label htmlFor={`${fieldId}-new-subject-name`} className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">{t.formName}</label>
+                                                    <input
+                                                        id={`${fieldId}-new-subject-name`}
+                                                        type="text"
                                                         name="name" 
                                                         value={newSubject.name} 
                                                         onChange={handleChangeSubject} 
@@ -2066,9 +2069,10 @@ const DashboardPage = () => {
                                                 </div>
                                                 
                                                 <div className="flex flex-col">
-                                                    <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">{t.formDesc} <span className="text-gray-500 dark:text-gray-500 font-normal lowercase">{t.formOptional}</span></label>
-                                                    <input 
-                                                        type="text" 
+                                                    <label htmlFor={`${fieldId}-new-subject-description`} className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">{t.formDesc} <span className="text-gray-500 dark:text-gray-500 font-normal lowercase">{t.formOptional}</span></label>
+                                                    <input
+                                                        id={`${fieldId}-new-subject-description`}
+                                                        type="text"
                                                         name="description" 
                                                         value={newSubject.description} 
                                                         onChange={handleChangeSubject} 

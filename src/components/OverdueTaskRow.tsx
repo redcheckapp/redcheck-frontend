@@ -1,4 +1,4 @@
-import { memo, useRef } from "react";
+import { memo, useId, useRef } from "react";
 import { Pencil, X, Type, AlignLeft, Clock3, Flag, Check, Trash2 } from "lucide-react";
 import type { SubjectWithTasks, TaskPriority } from "../types";
 import { AnimatedVisibility } from "./AnimatedVisibility";
@@ -95,6 +95,9 @@ export const OverdueTaskRow = memo(({
     // Selection checkbox shares the same personalized glyph as the
     // completion checkbox (2026-09-10, per user request).
     const CheckboxGlyph = CHECKBOX_ICON_COMPONENTS[checkboxIcon];
+
+    // One row renders per overdue task, so field ids must be unique per instance.
+    const fieldId = useId();
 
     const isEditing = openFormSubjectIdTaskId?.subjectId === subjectId && openFormSubjectIdTaskId?.taskId === task.id;
 
@@ -286,10 +289,11 @@ export const OverdueTaskRow = memo(({
 
                     <div className="flex flex-col gap-3">
                         <div className="flex flex-col gap-1.5">
-                            <label className="text-xs font-bold text-red-400 uppercase tracking-wider">{t.taskTitleLabel}</label>
+                            <label htmlFor={`${fieldId}-title`} className="text-xs font-bold text-red-400 uppercase tracking-wider">{t.taskTitleLabel}</label>
                             <div className="relative">
                                 <Type size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-red-300 dark:text-gray-500 pointer-events-none" />
                                 <input
+                                    id={`${fieldId}-title`}
                                     type="text" name="title"
                                     value={updatedTask.title} onChange={handleChangeUpdateTask}
                                     className="w-full pl-10 pr-4 bg-red-50/30 dark:bg-gray-800 border border-red-200 dark:border-gray-700 text-gray-800 dark:text-gray-100 rounded-xl py-2.5 text-sm focus:bg-white dark:focus:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-red-100 dark:focus:ring-red-900/30 focus:border-red-400 dark:focus:border-red-500 transition-all"
@@ -300,10 +304,11 @@ export const OverdueTaskRow = memo(({
 
                         <div className="flex flex-col sm:flex-row gap-3">
                             <div className="flex-1 flex flex-col gap-1.5">
-                                <label className="text-xs font-bold text-red-400 uppercase tracking-wider">{t.descLabel}</label>
+                                <label htmlFor={`${fieldId}-description`} className="text-xs font-bold text-red-400 uppercase tracking-wider">{t.descLabel}</label>
                                 <div className="relative">
                                     <AlignLeft size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-red-300 dark:text-gray-500 pointer-events-none" />
                                     <input
+                                        id={`${fieldId}-description`}
                                         type="text" name="description"
                                         value={updatedTask.description} onChange={handleChangeUpdateTask}
                                         className="w-full pl-10 pr-4 bg-red-50/30 dark:bg-gray-800 border border-red-200 dark:border-gray-700 text-gray-800 dark:text-gray-100 rounded-xl py-2.5 text-sm focus:bg-white dark:focus:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-red-100 dark:focus:ring-red-900/30 focus:border-red-400 dark:focus:border-red-500 transition-all"
@@ -312,10 +317,11 @@ export const OverdueTaskRow = memo(({
                             </div>
 
                             <div className="flex-1 flex flex-col gap-1.5">
-                                <label className="text-xs font-bold text-red-400 uppercase tracking-wider">{t.deadlineLabel}</label>
+                                <label htmlFor={`${fieldId}-deadline`} className="text-xs font-bold text-red-400 uppercase tracking-wider">{t.deadlineLabel}</label>
                                 <div className="relative">
                                     <Clock3 size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-red-300 dark:text-gray-500 pointer-events-none" />
                                     <input
+                                        id={`${fieldId}-deadline`}
                                         type="datetime-local" name="deadline"
                                         value={updatedTask.deadline} onChange={handleChangeUpdateTask}
                                         className="w-full pl-10 pr-4 bg-red-50/30 dark:bg-gray-800 border border-red-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 rounded-xl py-2.5 text-sm [color-scheme:light] dark:[color-scheme:dark] focus:bg-white dark:focus:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-red-100 dark:focus:ring-red-900/30 focus:border-red-400 dark:focus:border-red-500 transition-all"
@@ -324,10 +330,11 @@ export const OverdueTaskRow = memo(({
                             </div>
 
                             <div className="flex-1 flex flex-col gap-1.5">
-                                <label className="text-xs font-bold text-red-400 uppercase tracking-wider">{t.priorityLabel}</label>
+                                <label htmlFor={`${fieldId}-priority`} className="text-xs font-bold text-red-400 uppercase tracking-wider">{t.priorityLabel}</label>
                                 <div className="relative">
                                     <Flag size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-red-300 dark:text-gray-500 pointer-events-none" />
                                     <select
+                                        id={`${fieldId}-priority`}
                                         name="priority"
                                         value={updatedTask.priority} onChange={handleChangeUpdateTask}
                                         className="w-full pl-10 pr-4 bg-red-50/30 dark:bg-gray-800 border border-red-200 dark:border-gray-700 text-gray-800 dark:text-gray-100 rounded-xl py-2.5 text-sm focus:bg-white dark:focus:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-red-100 dark:focus:ring-red-900/30 focus:border-red-400 dark:focus:border-red-500 transition-all cursor-pointer"
