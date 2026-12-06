@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { GoogleOAuthProvider, GoogleLogin, type CredentialResponse } from "@react-oauth/google";
+import { GoogleOAuthProvider, type CredentialResponse } from "@react-oauth/google";
 import { login, loginWithGoogle } from "../api/authApi";
 import { Check, Loader2 } from "lucide-react";
 import { PageTransition } from "../components/PageTransition";
 import { AuthFloatingNav } from "../components/AuthFloatingNav";
 import { PasswordInput } from "../components/PasswordInput";
+import { GoogleSignInButton } from "../components/GoogleSignInButton";
 import { useLanguage } from "../context/LanguageContext"; // <-- New context
 import { useTheme } from "../context/ThemeContext";
 
@@ -17,10 +18,6 @@ const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undef
 // CLAUDE.md, "Sign in with Google"). If Google flags the project again, set
 // this to false and flip LoginPage.test.tsx's matching assertion with it.
 const GOOGLE_SIGN_IN_ENABLED = true;
-
-// Fits the login card on a 320px-wide phone. Keep in sync with the w-[280px]
-// box around the button.
-const GOOGLE_BUTTON_WIDTH = 280;
 
 // --- Translation dictionary ---
 const translations = {
@@ -235,25 +232,15 @@ const LoginPage = () => {
                             </span>
                             <div className="flex-1 h-px bg-gray-100 dark:bg-gray-800 transition-colors duration-300" />
                         </div>
-                        {/* The language goes on the provider, not on GoogleLogin:
-                            it adds ?hl= to Google's script and is passed to
-                            renderButton. The provider memoizes its context
-                            without `locale` in the deps, so key={language}
-                            remounts it to make a language switch reach the
-                            button. */}
-                        <GoogleOAuthProvider key={language} clientId={GOOGLE_CLIENT_ID} locale={language}>
-                            {/* Fixed box + fixed width: a theme or language
-                                change makes Google swap the button's iframe,
-                                and without a width it re-sizes to its content
-                                and the button jumps. */}
-                            <div className="mt-4 mx-auto w-[280px] h-10" data-testid="google-button-box">
-                                <GoogleLogin
+                        {/* The provider only loads Google's script;
+                            GoogleSignInButton renders the button itself. */}
+                        <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+                            <div className="mt-4">
+                                <GoogleSignInButton
+                                    language={language === "en" ? "en" : "es"}
+                                    dark={theme === "dark"}
                                     onSuccess={handleGoogleSuccess}
                                     onError={() => setError(t.errGoogle)}
-                                    theme={theme === "dark" ? "filled_black" : "outline"}
-                                    shape="pill"
-                                    text="continue_with"
-                                    width={GOOGLE_BUTTON_WIDTH}
                                 />
                             </div>
                         </GoogleOAuthProvider>

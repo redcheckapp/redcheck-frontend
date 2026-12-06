@@ -12,25 +12,23 @@ vi.mock("../api/authApi", () => ({
     loginWithGoogle: vi.fn(),
 }));
 
-// jsdom can't render Google's real button (an iframe from Google's script),
-// so these stand-ins record what LoginPage hands the library instead.
-const google = vi.hoisted(() => ({
-    providerMounts: [] as string[],
-    loginProps: [] as { theme?: string; width?: string | number }[],
-}));
+// jsdom can't load Google's script, so the provider is a stand-in that
+// records its mounts. GoogleSignInButton is real; with the script never
+// loaded it only renders its four empty variant slots.
+const google = vi.hoisted(() => ({ providerMounts: 0 }));
 
 vi.mock("@react-oauth/google", () => ({
-    GoogleOAuthProvider: ({ locale, children }: { locale?: string; children: ReactNode }) => {
-        // Records a mount, not a render: a language switch must remount it.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-        useEffect(() => { google.providerMounts.push(locale ?? ""); }, []);
+    GoogleOAuthProvider: ({ children }: { children: ReactNode }) => {
+        useEffect(() => { google.providerMounts += 1; }, []);
         return <>{children}</>;
     },
-    GoogleLogin: (props: { theme?: string; width?: string | number }) => {
-        google.loginProps.push(props);
-        return <div data-testid="google-login" />;
-    },
+    useGoogleOAuth: () => ({ clientId: "test-client-id", scriptLoadedSuccessfully: false }),
 }));
+
+const visibleGoogleVariant = () =>
+    screen.getAllByTestId(/^google-button-(es|en)-/)
+        .filter((el) => el.classList.contains("visible"))
+        .map((el) => el.dataset.testid);
 
 // Cookies win over localStorage in both contexts, so set them to pin the
 // starting language and theme.
@@ -105,31 +103,32 @@ describe("LoginPage", () => {
 
 describe("LoginPage Google button", () => {
     beforeEach(() => {
-        google.providerMounts.length = 0;
-        google.loginProps.length = 0;
+        google.providerMounts = 0;
     });
 
-    it("passes the app language to Google and follows a language switch", async () => {
+    it("shows the variant for the app language and follows a switch without remounting", async () => {
         startWith("es", "light");
         await renderFreshLoginPageWithClientId("test-client-id.apps.googleusercontent.com");
-        expect(google.providerMounts).toEqual(["es"]);
+        expect(visibleGoogleVariant()).toEqual(["google-button-es-outline"]);
 
         // Two toggles render (mobile row + floating); either switches.
         fireEvent.click(screen.getAllByTitle("Switch to English")[0]);
-        expect(google.providerMounts).toEqual(["es", "en"]);
+        expect(visibleGoogleVariant()).toEqual(["google-button-en-outline"]);
+        expect(google.providerMounts).toBe(1);
 
         vi.unstubAllEnvs();
         vi.resetModules();
     });
 
-    it("keeps a fixed width in both themes and switches the button's colors", async () => {
+    it("shows the dark variant after a theme switch, in the same fixed box", async () => {
         startWith("en", "light");
         await renderFreshLoginPageWithClientId("test-client-id.apps.googleusercontent.com");
-        expect(google.loginProps.at(-1)).toMatchObject({ theme: "outline", width: 280 });
+        expect(visibleGoogleVariant()).toEqual(["google-button-en-outline"]);
 
         fireEvent.click(screen.getAllByTitle("Toggle theme")[0]);
-        expect(google.loginProps.at(-1)).toMatchObject({ theme: "filled_black", width: 280 });
+        expect(visibleGoogleVariant()).toEqual(["google-button-en-filled_black"]);
         expect(screen.getByTestId("google-button-box").className).toContain("w-[280px]");
+        expect(google.providerMounts).toBe(1);
 
         vi.unstubAllEnvs();
         vi.resetModules();
