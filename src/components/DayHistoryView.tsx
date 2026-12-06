@@ -169,33 +169,30 @@ export const DayHistoryContent = ({ day, onBackToToday }: DayHistoryContentProps
 
     return (
         <div className="flex flex-col gap-6">
-            {/* What this page is, and the way back. */}
-            <div
-                role="note"
-                className={`flex flex-col gap-3 p-4 rounded-2xl border ${
-                    reconstructed
-                        ? "bg-amber-50/70 dark:bg-amber-950/20 border-amber-200/70 dark:border-amber-900/40"
-                        : "bg-gray-50 dark:bg-gray-800/40 border-gray-200 dark:border-gray-800"
-                }`}
-            >
+            {/* What this page is, and the way back: one quiet line, no card. */}
+            <div role="note" className="flex flex-col gap-1">
                 <div className="flex items-center justify-between gap-3">
-                    <p className={`flex items-center gap-2 text-sm font-semibold min-w-0 ${reconstructed ? "text-amber-800 dark:text-amber-300" : "text-gray-700 dark:text-gray-200"}`}>
-                        {reconstructed ? <History size={16} className="shrink-0" /> : <BookOpen size={16} className="shrink-0" />}
-                        <span className="truncate min-w-0">{reconstructed ? t.reconstructedBanner : t.liveBanner}</span>
-                        <span className="shrink-0 inline-flex items-center gap-1 text-xs font-medium text-gray-500 dark:text-gray-400">
-                            · <Lock size={12} /> {t.readOnly}
+                    <p className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400 min-w-0">
+                        {reconstructed
+                            ? <History size={13} className="shrink-0 text-amber-600 dark:text-amber-400" />
+                            : <BookOpen size={13} className="shrink-0" />}
+                        <span className={`truncate min-w-0 ${reconstructed ? "text-amber-700 dark:text-amber-400" : ""}`}>
+                            {reconstructed ? t.reconstructedBanner : t.liveBanner}
+                        </span>
+                        <span className="shrink-0 inline-flex items-center gap-1 opacity-80">
+                            · <Lock size={11} /> {t.readOnly}
                         </span>
                     </p>
                     <button
                         type="button"
                         onClick={onBackToToday}
-                        className="shrink-0 px-3 py-1.5 text-sm font-semibold text-red-600 dark:text-red-400 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl active:scale-95 transition-all duration-200"
+                        className="shrink-0 -mr-2 px-2 py-1 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg active:scale-95 transition-all duration-200"
                     >
                         {t.backToToday}
                     </button>
                 </div>
                 {reconstructed && (
-                    <p className="text-xs text-amber-800/80 dark:text-amber-300/80 leading-relaxed">{t.reconstructedNote}</p>
+                    <p className="text-xs text-amber-700/80 dark:text-amber-400/70 leading-relaxed">{t.reconstructedNote}</p>
                 )}
             </div>
 
@@ -331,7 +328,7 @@ export const DayHistoryView = ({ date, firstDate, onBackToToday }: DayHistoryVie
             {current === null ? (
                 // Skeleton shaped like the list.
                 <div className="flex flex-col gap-4 animate-pulse" aria-busy="true">
-                    <div className="h-14 rounded-2xl bg-gray-100 dark:bg-gray-800" />
+                    <div className="h-5 w-56 rounded bg-gray-100 dark:bg-gray-800" />
                     <div className="h-4 w-40 rounded bg-gray-100 dark:bg-gray-800" />
                     {[0, 1].map(i => (
                         <div key={i} className="flex flex-col gap-2 mt-2">
