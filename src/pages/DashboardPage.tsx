@@ -1776,7 +1776,10 @@ const DashboardPage = () => {
                                 w-full h-full sm:h-auto sm:transition-all sm:duration-500 sm:ease-in-out flex-col overflow-hidden shrink-0 ${
                                 showCalendar ? "sm:w-[55%] lg:min-w-[600px] sm:opacity-100 sm:ml-4" : "sm:w-0 sm:min-w-0 sm:opacity-0 sm:ml-0"
                             }`}>
-                                <main className="w-full h-full relative flex flex-col min-w-0 lg:min-w-[600px]">
+                                {/* Scrollbars hidden in the whole calendar (this element
+                                    and everything inside it); scrolling itself still
+                                    works by wheel, trackpad, touch and keyboard. */}
+                                <main className="w-full h-full relative flex flex-col min-w-0 lg:min-w-[600px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&_*]:[scrollbar-width:none] [&_*::-webkit-scrollbar]:hidden">
                                     <AgendaView
                                         subjects={subjects}
                                         onCreateTask={handleCalendarCreateTask}

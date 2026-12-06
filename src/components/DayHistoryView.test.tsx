@@ -48,7 +48,7 @@ describe("DayHistoryView", () => {
         vi.mocked(getDayHistory).mockReset();
     });
 
-    it("shows how the day ended: summary, overdue on top, subjects below", async () => {
+    it("shows how the day ended: summary, subjects first, overdue last", async () => {
         vi.mocked(getDayHistory).mockResolvedValue(makeDay());
         renderView();
 
@@ -57,8 +57,19 @@ describe("DayHistoryView", () => {
         expect(screen.getByText("· 2 overdue")).toBeTruthy();
 
         const titles = screen.getAllByText(/Lab report|Essay draft|Exercise sheet|Read chapter 3/).map(el => el.textContent);
-        expect(titles.slice(0, 2)).toEqual(["Lab report", "Essay draft"]);
+        expect(titles).toEqual(["Exercise sheet", "Read chapter 3", "Lab report", "Essay draft"]);
         expect(screen.getByRole("img", { name: "Completed" })).toBeTruthy();
+    });
+
+    it("lists every subject like today's list, with no dot before its name", async () => {
+        vi.mocked(getDayHistory).mockResolvedValue(makeDay());
+        renderView();
+
+        // History only had overdue tasks: still listed, as an empty subject.
+        const history = await screen.findByRole("region", { name: "History" });
+        expect(history).toHaveTextContent("No tasks");
+        expect(history.querySelector("h2")?.children.length).toBe(0);
+        expect(screen.getByRole("region", { name: "Algebra" }).querySelector("h2")?.children.length).toBe(0);
     });
 
     it("hides archived subjects in a live snapshot", async () => {

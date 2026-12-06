@@ -5,7 +5,6 @@ import { useCheckboxStyle } from "../context/CheckboxStyleContext";
 import { checkboxShapeClass } from "../utils/checkboxShapes";
 import { CHECKBOX_ICON_COMPONENTS } from "../utils/checkboxIcons";
 import { getPriorityColor } from "../utils/priorityColors";
-import { getSubjectColor } from "../utils/subjectColors";
 import { addDays, summarize, visibleSubjects } from "../utils/dayHistory";
 // Read-only API only: this view must never import anything that changes data.
 import { getDayHistory } from "../api/historyApi";
@@ -211,6 +210,28 @@ export const DayHistoryContent = ({ day, onBackToToday }: DayHistoryContentProps
                         )}
                     </p>
 
+                    {/* Same order as today's list: every subject first (its
+                        completed and pending tasks), overdue last. */}
+                    <div className="flex flex-col gap-8">
+                        {subjects.map(subject => {
+                            const tasks = subject.tasks.filter(task => task.status !== "OVERDUE");
+                            return (
+                                <section key={subject.id} aria-label={subject.name}>
+                                    <h2 className="text-lg font-bold text-gray-800 dark:text-gray-100 mb-3 pb-2 border-b border-gray-100 dark:border-gray-800 truncate">
+                                        {subject.name}
+                                    </h2>
+                                    {tasks.length === 0 ? (
+                                        <p className="text-sm text-gray-400 dark:text-gray-600">{t.emptySubject}</p>
+                                    ) : (
+                                        <ul className="flex flex-col gap-2">
+                                            {tasks.map(task => <SnapshotTaskRow key={task.id} task={task} t={t} locale={locale} />)}
+                                        </ul>
+                                    )}
+                                </section>
+                            );
+                        })}
+                    </div>
+
                     {overdueBySubject.length > 0 && (
                         <section aria-label={t.overdueTitle}>
                             <h2 className="flex items-center gap-2 text-lg font-bold text-gray-800 dark:text-gray-100 mb-4">
@@ -234,30 +255,6 @@ export const DayHistoryContent = ({ day, onBackToToday }: DayHistoryContentProps
                             </div>
                         </section>
                     )}
-
-                    <div className="flex flex-col gap-8">
-                        {subjects.map(subject => {
-                            const tasks = subject.tasks.filter(task => task.status !== "OVERDUE");
-                            // A subject whose only tasks were overdue is already
-                            // shown in the section above.
-                            if (tasks.length === 0 && subject.tasks.length > 0) return null;
-                            return (
-                                <section key={subject.id} aria-label={subject.name}>
-                                    <h2 className="flex items-center gap-2 text-lg font-bold text-gray-800 dark:text-gray-100 mb-3 pb-2 border-b border-gray-100 dark:border-gray-800">
-                                        <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${getSubjectColor(subject.id).dot}`} aria-hidden="true" />
-                                        <span className="truncate min-w-0">{subject.name}</span>
-                                    </h2>
-                                    {tasks.length === 0 ? (
-                                        <p className="text-sm text-gray-400 dark:text-gray-600">{t.emptySubject}</p>
-                                    ) : (
-                                        <ul className="flex flex-col gap-2">
-                                            {tasks.map(task => <SnapshotTaskRow key={task.id} task={task} t={t} locale={locale} />)}
-                                        </ul>
-                                    )}
-                                </section>
-                            );
-                        })}
-                    </div>
                 </>
             )}
         </div>
