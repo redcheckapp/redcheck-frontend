@@ -166,6 +166,7 @@ export const DayNavigator = ({
                     selected={currentDay ?? today}
                     today={today}
                     min={bounds.firstDate}
+                    max={today}
                     onPick={handlePick}
                     onClose={closePicker}
                     anchorRef={pickerButtonRef}

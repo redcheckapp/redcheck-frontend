@@ -14,6 +14,8 @@ import { getPriorityColor } from "../utils/priorityColors";
 import { triggerHapticFeedback } from "../utils/feedback";
 import { DEFAULT_EVENT_COLOR } from "../utils/eventCategoryColors";
 import { DayOffIllustration } from "./illustrations/DayOffIllustration";
+import { DayPicker } from "./DayPicker";
+import { parseIsoDate, toIsoDate, todayIso } from "../utils/dayHistory";
 
 // Only needed once the user opens the create/edit task modal from the
 // calendar — split out of the main AgendaView chunk, same pattern as the
@@ -374,113 +376,6 @@ const LONG_PRESS_MOVE_THRESHOLD_PX = 10;
 // state (e.g. Confetti's lastTrigger comparison).
 type TransitionVariant = "next" | "prev" | "fade";
 
-interface DatePickerPopoverProps {
-    selectedDate: Date;
-    onSelect: (date: Date) => void;
-    onClose: () => void;
-    weekDays: string[];
-    months: string[];
-    prevMonthLabel: string;
-    nextMonthLabel: string;
-}
-
-// A small in-house month picker for the header's "jump to date" button —
-// replaces a hidden native <input type="date">, which opened the browser's
-// own OS-styled calendar popup and broke the app's visual language. Not a
-// modal (no backdrop/focus-trap via ModalOverlay): it's a lightweight,
-// click-outside-to-dismiss popover, the same tier of UI as a native
-// <select> dropdown, not a dialog.
-const DatePickerPopover = ({ selectedDate, onSelect, onClose, weekDays, months, prevMonthLabel, nextMonthLabel }: DatePickerPopoverProps) => {
-    const [viewDate, setViewDate] = useState(new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1));
-    const containerRef = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        const handleClickOutside = (e: globalThis.MouseEvent) => {
-            if (containerRef.current && !containerRef.current.contains(e.target as Node)) onClose();
-        };
-        const handleEscKeyDown = (e: globalThis.KeyboardEvent) => {
-            if (e.key === "Escape") onClose();
-        };
-        document.addEventListener("mousedown", handleClickOutside);
-        document.addEventListener("keydown", handleEscKeyDown);
-        return () => {
-            document.removeEventListener("mousedown", handleClickOutside);
-            document.removeEventListener("keydown", handleEscKeyDown);
-        };
-    }, [onClose]);
-
-    const year = viewDate.getFullYear();
-    const month = viewDate.getMonth();
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-    let firstDay = new Date(year, month, 1).getDay();
-    firstDay = firstDay === 0 ? 6 : firstDay - 1;
-    const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
-    const today = new Date();
-
-    return (
-        <div
-            ref={containerRef}
-            className="absolute top-full right-0 mt-2 z-50 w-64 bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl shadow-xl p-3 animate-soft-fade"
-        >
-            <div className="flex items-center justify-between mb-2 px-1">
-                <button
-                    type="button"
-                    onClick={() => setViewDate(new Date(year, month - 1, 1))}
-                    aria-label={prevMonthLabel}
-                    title={prevMonthLabel}
-                    className="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 active:scale-90 rounded-md text-gray-500 dark:text-gray-400 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 dark:focus-visible:ring-red-500"
-                >
-                    <ChevronLeft size={16} />
-                </button>
-                <span className="text-sm font-bold text-gray-800 dark:text-gray-100 capitalize">
-                    {months[month]} {year}
-                </span>
-                <button
-                    type="button"
-                    onClick={() => setViewDate(new Date(year, month + 1, 1))}
-                    aria-label={nextMonthLabel}
-                    title={nextMonthLabel}
-                    className="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 active:scale-90 rounded-md text-gray-500 dark:text-gray-400 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 dark:focus-visible:ring-red-500"
-                >
-                    <ChevronRight size={16} />
-                </button>
-            </div>
-            <div className="grid grid-cols-7 mb-1">
-                {weekDays.map(d => (
-                    <div key={d} className="text-center text-[10px] font-bold text-gray-500 dark:text-gray-500 uppercase">
-                        {d.substring(0, 2)}
-                    </div>
-                ))}
-            </div>
-            <div className="grid grid-cols-7 gap-0.5">
-                {Array.from({ length: totalCells }, (_, i) => {
-                    const dayNum = i - firstDay + 1;
-                    if (dayNum < 1 || dayNum > daysInMonth) return <div key={i} />;
-                    const cellDate = new Date(year, month, dayNum);
-                    const isToday = cellDate.toDateString() === today.toDateString();
-                    const isSelected = cellDate.toDateString() === selectedDate.toDateString();
-                    return (
-                        <button
-                            type="button"
-                            key={i}
-                            onClick={() => onSelect(cellDate)}
-                            className={`aspect-square rounded-lg text-xs font-semibold transition-all active:scale-90 ${
-                                isSelected
-                                    ? "bg-red-600 text-white hover:bg-red-600"
-                                    : isToday
-                                        ? "text-red-600 dark:text-red-400 font-bold hover:bg-gray-100 dark:hover:bg-gray-800"
-                                        : "text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800"
-                            }`}
-                        >
-                            {dayNum}
-                        </button>
-                    );
-                })}
-            </div>
-        </div>
-    );
-};
-
 export const AgendaView = memo(({ subjects = [], onCreateTask, onUpdateTask, onDeleteTask, onToggleTask, showTasks = true, heatmapEnabled = true }: AgendaViewProps) => {
     const { language } = useLanguage();
     const t = translations[language as keyof typeof translations];
@@ -530,6 +425,7 @@ export const AgendaView = memo(({ subjects = [], onCreateTask, onUpdateTask, onD
     const [historyRefreshTick, setHistoryRefreshTick] = useState(0);
     const refreshHistory = () => setHistoryRefreshTick(tick => tick + 1);
     const [datePickerOpen, setDatePickerOpen] = useState(false);
+    const datePickerButtonRef = useRef<HTMLButtonElement | null>(null);
     const [taskModalState, setTaskModalState] = useState<TaskModalState | null>(null);
     const [eventModalState, setEventModalState] = useState<EventModalState | null>(null);
     // Add-chooser popover (Tarea/Evento), opened from every "+" affordance
@@ -1706,22 +1602,31 @@ export const AgendaView = memo(({ subjects = [], onCreateTask, onUpdateTask, onD
                         <div className="relative w-px self-stretch bg-gray-100 dark:bg-gray-800 mx-0.5" />
                         <div className="relative">
                             <button
+                                ref={datePickerButtonRef}
                                 onClick={() => setDatePickerOpen(o => !o)}
                                 title={t.jumpToDate}
                                 aria-label={t.jumpToDate}
+                                aria-haspopup="dialog"
+                                aria-expanded={datePickerOpen}
                                 className={`p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 active:scale-90 rounded-md transition-all ${datePickerOpen ? "bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100" : "text-gray-500 dark:text-gray-400"}`}
                             >
                                 <CalendarDays size={18} />
                             </button>
+                            {/* The same picker as the day history's (DayPicker),
+                                with no limits: any past or future day. */}
                             {datePickerOpen && (
-                                <DatePickerPopover
-                                    selectedDate={currentDate}
-                                    onSelect={handleJumpToDate}
-                                    onClose={() => setDatePickerOpen(false)}
-                                    weekDays={t.weekDays}
-                                    months={t.months}
-                                    prevMonthLabel={t.prevMonth}
-                                    nextMonthLabel={t.nextMonth}
+                                <DayPicker
+                                    selected={toIsoDate(currentDate)}
+                                    today={todayIso()}
+                                    onPick={(day) => {
+                                        const date = parseIsoDate(day);
+                                        if (date) handleJumpToDate(date);
+                                    }}
+                                    onClose={(reason) => {
+                                        setDatePickerOpen(false);
+                                        if (reason !== "outside") datePickerButtonRef.current?.focus();
+                                    }}
+                                    anchorRef={datePickerButtonRef}
                                 />
                             )}
                         </div>

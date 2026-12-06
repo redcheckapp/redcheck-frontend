@@ -7,15 +7,18 @@ import { DayPicker } from "./DayPicker";
 const TODAY = "2026-12-06";
 const MIN = "2026-11-20";
 
-const renderPicker = (selected = "2026-12-01") => {
+// Limited like the day history (first snapshot to today) unless
+// `unlimited`, like the agenda.
+const renderPicker = (selected = "2026-12-01", { unlimited = false } = {}) => {
     const onPick = vi.fn();
     const onClose = vi.fn();
     const anchorRef = createRef<HTMLButtonElement>();
+    const limits = unlimited ? {} : { min: MIN, max: TODAY };
     render(
         <LanguageProvider>
             <button ref={anchorRef}>anchor</button>
             <p>elsewhere</p>
-            <DayPicker selected={selected} today={TODAY} min={MIN} onPick={onPick} onClose={onClose} anchorRef={anchorRef} />
+            <DayPicker selected={selected} today={TODAY} {...limits} onPick={onPick} onClose={onClose} anchorRef={anchorRef} />
         </LanguageProvider>
     );
     return { onPick, onClose };
@@ -84,5 +87,34 @@ describe("DayPicker", () => {
         // Enter on a native button is a click.
         fireEvent.click(document.activeElement!);
         expect(onPick).toHaveBeenCalledWith(TODAY);
+    });
+
+    describe("without limits, as in the agenda", () => {
+        it("lets every day be picked, future ones included", () => {
+            const { onPick } = renderPicker("2026-12-01", { unlimited: true });
+            expect(screen.queryAllByRole("button", { name: /2026$/ }).some(b => (b as HTMLButtonElement).disabled)).toBe(false);
+            fireEvent.click(day("Thursday, December 24, 2026"));
+            expect(onPick).toHaveBeenCalledWith("2026-12-24");
+        });
+
+        it("never stops month navigation", () => {
+            renderPicker("2026-12-01", { unlimited: true });
+            const next = screen.getByRole("button", { name: "Next month" });
+            fireEvent.click(next);
+            fireEvent.click(next);
+            expect(screen.getByText("February 2027")).toBeTruthy();
+            expect(next).not.toBeDisabled();
+
+            const previous = screen.getByRole("button", { name: "Previous month" });
+            for (let i = 0; i < 14; i++) fireEvent.click(previous);
+            expect(screen.getByText("December 2025")).toBeTruthy();
+            expect(previous).not.toBeDisabled();
+        });
+
+        it("keeps the Today button, which picks today", () => {
+            const { onPick } = renderPicker("2027-03-10", { unlimited: true });
+            fireEvent.click(screen.getByRole("button", { name: "Today" }));
+            expect(onPick).toHaveBeenCalledWith(TODAY);
+        });
     });
 });
