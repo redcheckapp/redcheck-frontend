@@ -11,13 +11,12 @@ import { useTheme } from "../context/ThemeContext";
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined;
 
-// Temporarily disabled: the Google Cloud project's OAuth consent screen is
-// stuck showing "requires verification" even after removing the sensitive
-// Calendar scopes that triggered it (see redcheck-backend/frontend CLAUDE.md,
-// "Sign in with Google"). All the code/config stays in place — flip this back
-// to true (and restore LoginPage.test.tsx's matching assertion) once that
-// clears and real sign-ins work again.
-const GOOGLE_SIGN_IN_ENABLED = false;
+// Off switch for the Google section. It was false from 2026-09-10 to
+// 2026-12-06, while the Google Cloud project's OAuth consent screen was
+// flagged "requires verification" and every real sign-in failed (see
+// CLAUDE.md, "Sign in with Google"). If Google flags the project again, set
+// this to false and flip LoginPage.test.tsx's matching assertion with it.
+const GOOGLE_SIGN_IN_ENABLED = true;
 
 // --- Translation dictionary ---
 const translations = {
