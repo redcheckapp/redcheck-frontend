@@ -14,7 +14,7 @@ vi.mock("../api/authApi", () => ({
 
 // jsdom can't load Google's script, so the provider is a stand-in that
 // records its mounts. GoogleSignInButton is real; with the script never
-// loaded it only renders its four empty variant slots.
+// loaded it only renders its two empty language slots.
 const google = vi.hoisted(() => ({ providerMounts: 0 }));
 
 vi.mock("@react-oauth/google", () => ({
@@ -26,7 +26,7 @@ vi.mock("@react-oauth/google", () => ({
 }));
 
 const visibleGoogleVariant = () =>
-    screen.getAllByTestId(/^google-button-(es|en)-/)
+    screen.getAllByTestId(/^google-button-(es|en)$/)
         .filter((el) => el.classList.contains("visible"))
         .map((el) => el.dataset.testid);
 
@@ -109,24 +109,26 @@ describe("LoginPage Google button", () => {
     it("shows the variant for the app language and follows a switch without remounting", async () => {
         startWith("es", "light");
         await renderFreshLoginPageWithClientId("test-client-id.apps.googleusercontent.com");
-        expect(visibleGoogleVariant()).toEqual(["google-button-es-outline"]);
+        expect(visibleGoogleVariant()).toEqual(["google-button-es"]);
 
         // Two toggles render (mobile row + floating); either switches.
         fireEvent.click(screen.getAllByTitle("Switch to English")[0]);
-        expect(visibleGoogleVariant()).toEqual(["google-button-en-outline"]);
+        expect(visibleGoogleVariant()).toEqual(["google-button-en"]);
         expect(google.providerMounts).toBe(1);
 
         vi.unstubAllEnvs();
         vi.resetModules();
     });
 
-    it("shows the dark variant after a theme switch, in the same fixed box", async () => {
+    it("keeps the same button, in the same fixed box, after a theme switch", async () => {
         startWith("en", "light");
         await renderFreshLoginPageWithClientId("test-client-id.apps.googleusercontent.com");
-        expect(visibleGoogleVariant()).toEqual(["google-button-en-outline"]);
+        const before = screen.getByTestId("google-button-en");
+        expect(visibleGoogleVariant()).toEqual(["google-button-en"]);
 
         fireEvent.click(screen.getAllByTitle("Toggle theme")[0]);
-        expect(visibleGoogleVariant()).toEqual(["google-button-en-filled_black"]);
+        expect(visibleGoogleVariant()).toEqual(["google-button-en"]);
+        expect(screen.getByTestId("google-button-en")).toBe(before);
         expect(screen.getByTestId("google-button-box").className).toContain("w-[280px]");
         expect(google.providerMounts).toBe(1);
 

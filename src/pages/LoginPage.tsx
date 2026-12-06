@@ -8,7 +8,6 @@ import { AuthFloatingNav } from "../components/AuthFloatingNav";
 import { PasswordInput } from "../components/PasswordInput";
 import { GoogleSignInButton } from "../components/GoogleSignInButton";
 import { useLanguage } from "../context/LanguageContext"; // <-- New context
-import { useTheme } from "../context/ThemeContext";
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined;
 
@@ -64,7 +63,6 @@ const translations = {
 const LoginPage = () => {
     const navigate = useNavigate();
     const { language } = useLanguage();
-    const { theme } = useTheme();
     const t = translations[language as keyof typeof translations];
 
     const [form, setForm] = useState({ emailOrUsername: "", password: "" });
@@ -238,7 +236,6 @@ const LoginPage = () => {
                             <div className="mt-4">
                                 <GoogleSignInButton
                                     language={language === "en" ? "en" : "es"}
-                                    dark={theme === "dark"}
                                     onSuccess={handleGoogleSuccess}
                                     onError={() => setError(t.errGoogle)}
                                 />

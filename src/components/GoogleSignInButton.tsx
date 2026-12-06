@@ -2,7 +2,6 @@ import { useEffect, useRef } from "react";
 import { useGoogleOAuth, type CredentialResponse } from "@react-oauth/google";
 
 type ButtonLocale = "es" | "en";
-type ButtonTheme = "outline" | "filled_black";
 
 // The slice of Google Identity Services this component uses.
 interface GsiId {
@@ -16,7 +15,7 @@ interface GsiId {
         text: "continue_with";
         shape: "pill";
         width: number;
-        theme: ButtonTheme;
+        theme: "filled_black";
         locale: ButtonLocale;
     }): void;
 }
@@ -27,26 +26,22 @@ const getGsi = () => (window as Window & { google?: { accounts?: { id?: GsiId } 
 // w-[280px] box below.
 const BUTTON_WIDTH = 280;
 
-const VARIANTS: { locale: ButtonLocale; theme: ButtonTheme }[] = [
-    { locale: "es", theme: "outline" },
-    { locale: "es", theme: "filled_black" },
-    { locale: "en", theme: "outline" },
-    { locale: "en", theme: "filled_black" },
-];
+const LOCALES: ButtonLocale[] = ["es", "en"];
 
 interface GoogleSignInButtonProps {
     language: ButtonLocale;
-    dark: boolean;
     onSuccess: (response: CredentialResponse) => void;
     onError: () => void;
 }
 
 // Every re-render of Google's button swaps its iframe for a freshly loaded
-// one, which shows as a bounce. So each language/theme variant is rendered
-// once, all four stacked in the same box, and a theme or language change
-// only switches which one is visible. Must sit inside GoogleOAuthProvider,
-// which loads Google's script.
-export const GoogleSignInButton = ({ language, dark, onSuccess, onError }: GoogleSignInButtonProps) => {
+// one, which shows as a bounce. So each language is rendered once, both
+// stacked in the same box, and a language change only switches which one is
+// visible. One theme for both app themes: Google draws a smaller G in
+// filled_black (inside a white circle) than in outline, so switching themes
+// made the logo change size. Must sit inside GoogleOAuthProvider, which
+// loads Google's script.
+export const GoogleSignInButton = ({ language, onSuccess, onError }: GoogleSignInButtonProps) => {
     const { clientId, scriptLoadedSuccessfully } = useGoogleOAuth();
     const containers = useRef<(HTMLDivElement | null)[]>([]);
 
@@ -74,7 +69,7 @@ export const GoogleSignInButton = ({ language, dark, onSuccess, onError }: Googl
             },
         });
 
-        VARIANTS.forEach(({ locale, theme }, i) => {
+        LOCALES.forEach((locale, i) => {
             const container = containers.current[i];
             if (!container) return;
             gsi.renderButton(container, {
@@ -83,23 +78,21 @@ export const GoogleSignInButton = ({ language, dark, onSuccess, onError }: Googl
                 text: "continue_with",
                 shape: "pill",
                 width: BUTTON_WIDTH,
-                theme,
+                theme: "filled_black",
                 locale,
             });
         });
     }, [scriptLoadedSuccessfully, clientId]);
 
-    const activeTheme: ButtonTheme = dark ? "filled_black" : "outline";
-
     return (
         <div className="relative mx-auto w-[280px] h-10" data-testid="google-button-box">
-            {VARIANTS.map(({ locale, theme }, i) => {
-                const active = locale === language && theme === activeTheme;
+            {LOCALES.map((locale, i) => {
+                const active = locale === language;
                 return (
                     <div
-                        key={`${locale}-${theme}`}
+                        key={locale}
                         ref={(el) => { containers.current[i] = el; }}
-                        data-testid={`google-button-${locale}-${theme}`}
+                        data-testid={`google-button-${locale}`}
                         aria-hidden={!active}
                         inert={!active}
                         className={`absolute inset-0 ${active ? "visible" : "invisible"}`}
