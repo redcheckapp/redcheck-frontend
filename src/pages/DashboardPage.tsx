@@ -1794,14 +1794,18 @@ const DashboardPage = () => {
 
                             {/* --- BLOCK 2: TASKS (CENTER) --- */}
                             {/* Scrollbar hidden; the panel still scrolls by wheel,
-                                trackpad, touch and keyboard. */}
+                                trackpad, touch and keyboard. In a past day the
+                                panel is one step muted from today in both themes:
+                                gray-50 in light, and in dark a shade between
+                                gray-900 (today) and gray-950 (the page), so the
+                                panel never melts into the background. */}
                         <div
                             ref={tasksScrollRef}
                             onTouchStart={handleTasksPanelTouchStart}
                             onTouchMove={handleTasksPanelTouchMove}
                             onTouchEnd={handleTasksPanelTouchEnd}
                             onTouchCancel={handleTasksPanelTouchEnd}
-                            className={`${mobileView === "tasks" ? "flex" : "hidden"} sm:flex flex-1 rounded-2xl ${historyDate !== null ? "bg-gray-50 dark:bg-gray-950" : "bg-white dark:bg-gray-900"} shadow-md flex-col overflow-y-auto overscroll-y-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden transition-colors duration-500 ease-in-out sm:ml-4`}
+                            className={`${mobileView === "tasks" ? "flex" : "hidden"} sm:flex flex-1 rounded-2xl ${historyDate !== null ? "bg-gray-50 dark:bg-[#0c1321]" : "bg-white dark:bg-gray-900"} shadow-md flex-col overflow-y-auto overscroll-y-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden transition-colors duration-500 ease-in-out sm:ml-4`}
                         >
                             {/* Pull-to-refresh indicator — a growing strip above
                                 the real content, only ever tall while a touch
@@ -1838,7 +1842,7 @@ const DashboardPage = () => {
                                     onNavigate={navigateToDay}
                                     keyboardEnabled={!(isSettingsOpen || isAiModalOpen || paletteOpen || showFeedbackModal || showChangePasswordModal || showEditAliasModal || showNotesModal || showOnboarding || showTrash || showRoutines)}
                                     dateInputRef={historyDateInputRef}
-                                    className={`mb-4 -mx-1 ${historyDate !== null ? "sticky top-0 z-20 py-1 bg-gray-50/95 dark:bg-gray-950/95 backdrop-blur-sm rounded-xl" : ""}`}
+                                    className={`mb-4 -mx-1 ${historyDate !== null ? "sticky top-0 z-20 py-1 bg-gray-50/95 dark:bg-[#0c1321]/95 backdrop-blur-sm rounded-xl" : ""}`}
                                 />
 
                                 {/* TASKS HEADER + FOCUS MODE BUTTON */}
