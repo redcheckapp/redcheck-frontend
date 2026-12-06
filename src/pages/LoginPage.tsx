@@ -18,6 +18,10 @@ const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undef
 // this to false and flip LoginPage.test.tsx's matching assertion with it.
 const GOOGLE_SIGN_IN_ENABLED = true;
 
+// Fits the login card on a 320px-wide phone. Keep in sync with the w-[280px]
+// box around the button.
+const GOOGLE_BUTTON_WIDTH = 280;
+
 // --- Translation dictionary ---
 const translations = {
     es: {
@@ -231,14 +235,25 @@ const LoginPage = () => {
                             </span>
                             <div className="flex-1 h-px bg-gray-100 dark:bg-gray-800 transition-colors duration-300" />
                         </div>
-                        <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
-                            <div className="mt-4 flex justify-center">
+                        {/* The language goes on the provider, not on GoogleLogin:
+                            it adds ?hl= to Google's script and is passed to
+                            renderButton. The provider memoizes its context
+                            without `locale` in the deps, so key={language}
+                            remounts it to make a language switch reach the
+                            button. */}
+                        <GoogleOAuthProvider key={language} clientId={GOOGLE_CLIENT_ID} locale={language}>
+                            {/* Fixed box + fixed width: a theme or language
+                                change makes Google swap the button's iframe,
+                                and without a width it re-sizes to its content
+                                and the button jumps. */}
+                            <div className="mt-4 mx-auto w-[280px] h-10" data-testid="google-button-box">
                                 <GoogleLogin
                                     onSuccess={handleGoogleSuccess}
                                     onError={() => setError(t.errGoogle)}
                                     theme={theme === "dark" ? "filled_black" : "outline"}
                                     shape="pill"
                                     text="continue_with"
+                                    width={GOOGLE_BUTTON_WIDTH}
                                 />
                             </div>
                         </GoogleOAuthProvider>
