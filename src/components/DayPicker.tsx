@@ -15,9 +15,12 @@ export type DayPickerCloseReason = "escape" | "outside" | "pick";
 interface DayPickerProps {
     // The day shown when it opens, "YYYY-MM-DD".
     selected: string;
+    // Marked in the grid, and where the "Today" button goes.
     today: string;
-    // Oldest day that can be picked; the newest is today.
-    min: string;
+    // Oldest and newest days that can be picked. Left out, there's no
+    // limit that way (the agenda); the day history passes both.
+    min?: string;
+    max?: string;
     onPick: (day: string) => void;
     onClose: (reason: DayPickerCloseReason) => void;
     // The button it hangs from: placed against it, and clicks on it don't
@@ -30,7 +33,10 @@ const translations = {
     en: { label: "Go to a date", previousMonth: "Previous month", nextMonth: "Next month", today: "Today" },
 };
 
-const clamp = (day: string, min: string, max: string) => (day < min ? min : day > max ? max : day);
+const clamp = (day: string, min?: string, max?: string) =>
+    min !== undefined && day < min ? min : max !== undefined && day > max ? max : day;
+const inRange = (day: string, min?: string, max?: string) =>
+    (min === undefined || day >= min) && (max === undefined || day <= max);
 const monthKey = (day: string) => day.slice(0, 7);
 
 // A month calendar in a popover, drawn by the app instead of the browser's
@@ -38,12 +44,12 @@ const monthKey = (day: string) => day.slice(0, 7);
 // Rendered in a portal with fixed positioning so the tasks panel's scroll
 // never clips it, and always placed inside the viewport: under the button,
 // right-aligned so it grows toward the panel, or above when there's no room.
-export const DayPicker = ({ selected, today, min, onPick, onClose, anchorRef }: DayPickerProps) => {
+export const DayPicker = ({ selected, today, min, max, onPick, onClose, anchorRef }: DayPickerProps) => {
     const { language } = useLanguage();
     const t = translations[language as keyof typeof translations];
     const locale = language === "es" ? "es-ES" : "en-US";
 
-    const [focusDay, setFocusDay] = useState(() => clamp(selected, min, today));
+    const [focusDay, setFocusDay] = useState(() => clamp(selected, min, max));
     const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
     const popoverRef = useRef<HTMLDivElement | null>(null);
     const gridRef = useRef<HTMLDivElement | null>(null);
@@ -93,14 +99,14 @@ export const DayPicker = ({ selected, today, min, onPick, onClose, anchorRef }: 
     }, [focusDay]);
 
     const pick = (day: string) => {
-        if (day < min || day > today) return;
+        if (!inRange(day, min, max)) return;
         onPick(day);
         onClose("pick");
     };
 
     const moveFocus = (day: string) => {
         gridHasFocus.current = true;
-        setFocusDay(clamp(day, min, today));
+        setFocusDay(clamp(day, min, max));
     };
 
     const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -131,14 +137,14 @@ export const DayPicker = ({ selected, today, min, onPick, onClose, anchorRef }: 
     const shown = parseIsoDate(focusDay) ?? new Date();
     const weeks = monthGrid(shown.getFullYear(), shown.getMonth(), WEEK_STARTS_ON);
     const monthTitle = shown.toLocaleDateString(locale, { month: "long", year: "numeric" });
-    const canGoBack = monthKey(focusDay) > monthKey(min);
-    const canGoForward = monthKey(focusDay) < monthKey(today);
+    const canGoBack = min === undefined || monthKey(focusDay) > monthKey(min);
+    const canGoForward = max === undefined || monthKey(focusDay) < monthKey(max);
     const weekdayNames = weeks[0].map(day => (parseIsoDate(day) ?? new Date()).toLocaleDateString(locale, { weekday: "narrow" }));
 
     const flipMonth = (months: number) => {
         // The header buttons keep their own focus; only the day changes.
         gridHasFocus.current = false;
-        setFocusDay(clamp(addMonths(focusDay, months), min, today));
+        setFocusDay(clamp(addMonths(focusDay, months), min, max));
     };
 
     const navButton = "flex items-center justify-center w-8 h-8 rounded-xl text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 active:scale-95 transition-all duration-200 disabled:opacity-30 disabled:pointer-events-none";
@@ -182,7 +188,7 @@ export const DayPicker = ({ selected, today, min, onPick, onClose, anchorRef }: 
                                     </span>
                                 );
                             }
-                            const disabled = day < min || day > today;
+                            const disabled = !inRange(day, min, max);
                             const isSelected = day === selected;
                             const isToday = day === today;
                             return (
@@ -216,7 +222,7 @@ export const DayPicker = ({ selected, today, min, onPick, onClose, anchorRef }: 
                 <button
                     type="button"
                     onClick={() => pick(today)}
-                    disabled={selected === today}
+                    disabled={selected === today || !inRange(today, min, max)}
                     className="px-2.5 py-1 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg active:scale-95 transition-all duration-200 disabled:opacity-40 disabled:pointer-events-none"
                 >
                     {t.today}
