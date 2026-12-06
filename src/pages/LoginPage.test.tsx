@@ -55,42 +55,46 @@ describe("LoginPage", () => {
         expect(forgotPasswordLink).toHaveAttribute("href", "/forgot-password");
     });
 
-    it("does not render the Google sign-in section when no client id is configured", () => {
-        renderLoginPage();
+    // Both Google tests pin VITE_GOOGLE_CLIENT_ID themselves: a local .env may
+    // set a real one, which used to make the "no client id" case depend on
+    // the machine (it only passed while GOOGLE_SIGN_IN_ENABLED was false).
+    it("does not render the Google sign-in section when no client id is configured", async () => {
+        await renderFreshLoginPageWithClientId("");
         expect(screen.queryByText(/or continue with|o continúa con/i)).not.toBeInTheDocument();
+        vi.unstubAllEnvs();
+        vi.resetModules();
     });
 
-    // GOOGLE_SIGN_IN_ENABLED is temporarily hardcoded to false in LoginPage.tsx
-    // (Google Cloud's OAuth consent screen is stuck on "requires verification"
-    // — see that file's comment), so the section stays hidden even with a
-    // client id configured. Once that's flipped back to true, this test
-    // should go back to asserting the section IS rendered here.
-    it("does not render the Google sign-in section even with a client id configured, while sign-in is disabled", async () => {
-        vi.stubEnv("VITE_GOOGLE_CLIENT_ID", "test-client-id.apps.googleusercontent.com");
-        vi.resetModules();
-
-        // LoginPage reads the client id at module-load time, so both it and
-        // its context providers must be re-imported fresh after stubbing the
-        // env var — otherwise LoginPage's freshly re-imported LanguageContext
-        // module wouldn't be the same one the statically-imported provider
-        // above renders, and useLanguage() would find no matching provider.
-        const { default: FreshLoginPage } = await import("./LoginPage");
-        const { LanguageProvider: FreshLanguageProvider } = await import("../context/LanguageContext");
-        const { ThemeProvider: FreshThemeProvider } = await import("../context/ThemeContext");
-
-        render(
-            <MemoryRouter>
-                <FreshLanguageProvider>
-                    <FreshThemeProvider>
-                        <FreshLoginPage />
-                    </FreshThemeProvider>
-                </FreshLanguageProvider>
-            </MemoryRouter>
-        );
-
-        expect(screen.queryByText(/or continue with|o continúa con/i)).not.toBeInTheDocument();
-
+    // Tied to GOOGLE_SIGN_IN_ENABLED in LoginPage.tsx: if that off switch is
+    // set to false again, this assertion flips with it.
+    it("renders the Google sign-in section when a client id is configured", async () => {
+        await renderFreshLoginPageWithClientId("test-client-id.apps.googleusercontent.com");
+        expect(screen.getByText(/or continue with|o continúa con/i)).toBeInTheDocument();
         vi.unstubAllEnvs();
         vi.resetModules();
     });
 });
+
+// LoginPage reads the client id at module-load time, so both it and its
+// context providers must be re-imported fresh after stubbing the env var —
+// otherwise LoginPage's freshly re-imported LanguageContext module wouldn't
+// be the same one a statically-imported provider renders, and useLanguage()
+// would find no matching provider.
+async function renderFreshLoginPageWithClientId(clientId: string) {
+    vi.stubEnv("VITE_GOOGLE_CLIENT_ID", clientId);
+    vi.resetModules();
+
+    const { default: FreshLoginPage } = await import("./LoginPage");
+    const { LanguageProvider: FreshLanguageProvider } = await import("../context/LanguageContext");
+    const { ThemeProvider: FreshThemeProvider } = await import("../context/ThemeContext");
+
+    render(
+        <MemoryRouter>
+            <FreshLanguageProvider>
+                <FreshThemeProvider>
+                    <FreshLoginPage />
+                </FreshThemeProvider>
+            </FreshLanguageProvider>
+        </MemoryRouter>
+    );
+}
