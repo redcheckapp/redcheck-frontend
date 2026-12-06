@@ -1798,18 +1798,16 @@ const DashboardPage = () => {
 
                             {/* --- BLOCK 2: TASKS (CENTER) --- */}
                             {/* Scrollbar hidden; the panel still scrolls by wheel,
-                                trackpad, touch and keyboard. In a past day the
-                                panel is one step muted from today in both themes:
-                                gray-50 in light, and in dark a shade between
-                                gray-900 (today) and gray-950 (the page), so the
-                                panel never melts into the background. */}
+                                trackpad, touch and keyboard. A past day keeps
+                                today's background; the "Read only" line is what
+                                says it's the past. */}
                         <div
                             ref={tasksScrollRef}
                             onTouchStart={handleTasksPanelTouchStart}
                             onTouchMove={handleTasksPanelTouchMove}
                             onTouchEnd={handleTasksPanelTouchEnd}
                             onTouchCancel={handleTasksPanelTouchEnd}
-                            className={`${mobileView === "tasks" ? "flex" : "hidden"} sm:flex flex-1 rounded-2xl ${historyDate !== null ? "bg-gray-50 dark:bg-[#0c1321]" : "bg-white dark:bg-gray-900"} shadow-md flex-col overflow-y-auto overscroll-y-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden transition-colors duration-500 ease-in-out sm:ml-4`}
+                            className={`${mobileView === "tasks" ? "flex" : "hidden"} sm:flex flex-1 rounded-2xl bg-white dark:bg-gray-900 shadow-md flex-col overflow-y-auto overscroll-y-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden transition-colors duration-500 ease-in-out sm:ml-4`}
                         >
                             {/* Pull-to-refresh indicator — a growing strip above
                                 the real content, only ever tall while a touch
@@ -1847,7 +1845,7 @@ const DashboardPage = () => {
                                     keyboardEnabled={!(isSettingsOpen || isAiModalOpen || paletteOpen || showFeedbackModal || showChangePasswordModal || showEditAliasModal || showNotesModal || showOnboarding || showTrash || showRoutines)}
                                     pickerOpen={historyPickerOpen}
                                     onPickerOpenChange={setHistoryPickerOpen}
-                                    className={`mb-4 -mx-1 ${historyDate !== null ? "sticky top-0 z-20 py-1 bg-gray-50/95 dark:bg-[#0c1321]/95 backdrop-blur-sm rounded-xl" : ""}`}
+                                    className={`mb-4 -mx-1 ${historyDate !== null ? "sticky top-0 z-20 py-1 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm rounded-xl" : ""}`}
                                 />
 
                                 {/* TASKS HEADER + FOCUS MODE BUTTON */}
