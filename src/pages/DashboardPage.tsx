@@ -2,14 +2,18 @@ import { Sidebar } from "../components/Sidebar";
 import { SubjectSection } from "../components/SubjectSection";
 import { OverdueSection } from "../components/OverdueSection";
 import { useState, useEffect, useId, useMemo, useRef, useCallback, Suspense, lazy } from "react";
-import { Check, Coffee, Plus, Focus, LayoutGrid, Menu, Calendar, ListChecks, BarChart3, Eye, X, Search, Sparkles, CheckSquare, Trash2, Settings, Moon, Sun, Languages, Archive, HelpCircle, ArrowUpDown, MessageSquarePlus, Clock3, Repeat, Pencil, RefreshCw, StickyNote } from "lucide-react";
+import { Check, Coffee, Plus, Focus, LayoutGrid, Menu, Calendar, ListChecks, BarChart3, Eye, X, Search, Sparkles, CheckSquare, Trash2, Settings, Moon, Sun, Languages, Archive, HelpCircle, ArrowUpDown, MessageSquarePlus, Clock3, Repeat, Pencil, RefreshCw, StickyNote, ChevronLeft, CalendarDays, RotateCcw } from "lucide-react";
+import { DayNavigator } from "../components/DayNavigator";
+import { DayHistoryView } from "../components/DayHistoryView";
+import { getHistoryBounds } from "../api/historyApi";
+import { decideSwipe, nextDay, openDatePicker, previousDay, resolveDayParam, todayIso } from "../utils/dayHistory";
 import { ArchivedSubjectsPopover } from "../components/ArchivedSubjectsPopover";
 import type { CommandAction } from "../components/CommandPalette";
 import { ProgressHeatmap } from "../components/ProgressHeatmap";
 import { archiveSubject, deleteSubject, getSubjectsWithTasks, postSubject, restoreSubject, updateSubject } from "../api/subjectApi";
 import { addNewTask, deleteTask, restoreTask, toggleTask, updateTask } from "../api/taskApi";
 import { sortTasksByPriority } from "../utils/priorityColors";
-import type { AppNotification, SmartCheckAiData, SubjectWithTasks, TaskPriority, TaskRequest } from "../types";
+import type { AppNotification, DayHistoryBounds, SmartCheckAiData, SubjectWithTasks, TaskPriority, TaskRequest } from "../types";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { deleteUser, getUsername } from "../api/userApi";
 import { getUnreadFeedbackReplies, markNotificationRead } from "../api/notificationApi";
@@ -160,7 +164,10 @@ const translations = {
         actionShowAgenda: "Mostrar agenda",
         actionFocusMode: "Activar Modo Foco",
         actionShowTour: "Ver el tour de bienvenida",
-        actionSendFeedback: "Enviar feedback"
+        actionSendFeedback: "Enviar feedback",
+        actionPreviousDay: "Día anterior",
+        actionGoToDate: "Ir a una fecha…",
+        actionBackToToday: "Volver a hoy"
     },
     en: {
         alertAiAnalyzing: "🧠 SmartCheck is analyzing your tasks...",
@@ -266,7 +273,10 @@ const translations = {
         actionShowAgenda: "Show agenda",
         actionFocusMode: "Turn on Focus Mode",
         actionShowTour: "Show welcome tour",
-        actionSendFeedback: "Send feedback"
+        actionSendFeedback: "Send feedback",
+        actionPreviousDay: "Previous day",
+        actionGoToDate: "Go to date…",
+        actionBackToToday: "Back to today"
     }
 };
 
@@ -681,6 +691,50 @@ const DashboardPage = () => {
         localStorage.setItem("rc_calendar_heatmap_enabled", String(next));
     };
 
+    // --- Day history (flip back through past days, read only) ---------
+    // The day shown lives in the URL (?day=YYYY-MM-DD; none = today), so a
+    // reload keeps it and the browser/Android back button returns to today.
+    // Entering history pushes one entry and later flips replace it, so that
+    // back is always a single step. Bounds load once, without blocking the
+    // dashboard (undefined = still loading, null = failed or no history).
+    const [historyBounds, setHistoryBounds] = useState<DayHistoryBounds | null | undefined>(undefined);
+    const todayDate = todayIso();
+    const historyDate = resolveDayParam(searchParams.get("day"), todayDate, historyBounds);
+    const historyEntryPushedRef = useRef(false);
+    // The hidden date input inside DayNavigator, so the command palette's
+    // "Go to date…" can open the same picker.
+    const historyDateInputRef = useRef<HTMLInputElement | null>(null);
+
+    const navigateToDay = useCallback((day: string | null) => {
+        if (day === historyDate) return;
+        if (taskFeedbackEnabled) triggerHapticFeedback(15);
+        if (day === null) {
+            if (historyEntryPushedRef.current) {
+                historyEntryPushedRef.current = false;
+                navigate(-1);
+            } else {
+                setSearchParams(prev => {
+                    const next = new URLSearchParams(prev);
+                    next.delete("day");
+                    return next;
+                }, { replace: true });
+            }
+            return;
+        }
+        // Selection mode belongs to today's list; it never survives a flip.
+        setSelectionMode(false);
+        setSelectedTaskKeys(new Set());
+        setSubjectSelectionMode(false);
+        setSelectedSubjectIds(new Set());
+        const fromToday = historyDate === null;
+        setSearchParams(prev => {
+            const next = new URLSearchParams(prev);
+            next.set("day", day);
+            return next;
+        }, { replace: !fromToday });
+        if (fromToday) historyEntryPushedRef.current = true;
+    }, [historyDate, taskFeedbackEnabled, navigate, setSearchParams]);
+
     // Desktop-only dismissible tip inside the Focus Mode performance panel.
     // Persisted in sessionStorage (not plain state) so it stays dismissed
     // across refreshes/navigation within the same session, but reappears
@@ -900,7 +954,21 @@ const DashboardPage = () => {
     const [isRefreshingTasks, setIsRefreshingTasks] = useState(false);
     const pullCommittedRef = useRef(false);
 
+    // Page-flip swipe (day history): right goes back a day, left forward.
+    // The decision itself is decideSwipe (utils/dayHistory.ts). On today's
+    // list, task rows have their own horizontal swipe (complete/delete,
+    // `touch-pan-y` rows), so a flip only starts outside them there; past
+    // days have no row gestures, so the whole panel flips.
+    const pageSwipeStartRef = useRef<{ x: number; y: number } | null>(null);
+
     const handleTasksPanelTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+        const touch = e.touches[0];
+        const target = e.target as Element | null;
+        const onTaskRow = historyDate === null && Boolean(target?.closest?.(".touch-pan-y"));
+        pageSwipeStartRef.current = onTaskRow ? null : { x: touch.clientX, y: touch.clientY };
+
+        // Pull-to-refresh re-fetches today's list, so it's off in history.
+        if (historyDate !== null) return;
         if (isRefreshingTasks || (tasksScrollRef.current?.scrollTop ?? 0) > 0) return;
         pullStartYRef.current = e.touches[0].clientY;
         pullCommittedRef.current = false;
@@ -935,7 +1003,22 @@ const DashboardPage = () => {
         }
     };
 
-    const handleTasksPanelTouchEnd = async () => {
+    const handleTasksPanelTouchEnd = async (e?: React.TouchEvent<HTMLDivElement>) => {
+        const swipeStart = pageSwipeStartRef.current;
+        pageSwipeStartRef.current = null;
+        const end = e?.changedTouches?.[0];
+        if (swipeStart && end && e?.type === "touchend") {
+            const direction = decideSwipe({
+                startX: swipeStart.x, startY: swipeStart.y,
+                endX: end.clientX, endY: end.clientY,
+                viewportWidth: window.innerWidth,
+            });
+            const target = direction === "previous" ? previousDay(historyDate, historyBounds)
+                : direction === "next" ? nextDay(historyDate, historyBounds)
+                : undefined;
+            if (target !== undefined) navigateToDay(target);
+        }
+
         const wasCommitted = pullCommittedRef.current;
         pullStartYRef.current = null;
         pullCommittedRef.current = false;
@@ -1109,9 +1192,6 @@ const DashboardPage = () => {
         return `${t.greetingNight} ${name}`;
     };
 
-    // Updated to adapt the date to the current language
-    const today = new Date().toLocaleDateString(language === 'es' ? "es-ES" : "en-US", { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
-
     useEffect(() => {
         const fetchInitialData = async () => {
             try {
@@ -1123,6 +1203,8 @@ const DashboardPage = () => {
                 setIsAdmin(profile.isAdmin);
                 // Non-blocking: a failure here must never break the dashboard.
                 getUnreadFeedbackReplies().then(setFeedbackReplies).catch(() => {});
+                // Same: without bounds, going back is just disabled.
+                getHistoryBounds().then(setHistoryBounds).catch(() => setHistoryBounds(null));
                 await refreshData();
                 if (localStorage.getItem("rc_onboarding_seen") !== "true") {
                     setShowOnboarding(true);
@@ -1254,6 +1336,8 @@ const DashboardPage = () => {
 
             if (mobileSidebarOpen) {
                 setMobileSidebarOpen(false);
+            } else if (historyDate !== null && !showTrash && !showRoutines) {
+                navigateToDay(null);
             } else if (showTrash) {
                 setShowTrash(false);
             } else if (showRoutines) {
@@ -1294,7 +1378,9 @@ const DashboardPage = () => {
         openFormSubjectIdTaskId,
         selectionMode,
         subjectSelectionMode,
-        searchQuery
+        searchQuery,
+        historyDate,
+        navigateToDay
     ]);
 
     const subjectStats = useMemo(() => {
@@ -1494,6 +1580,28 @@ const DashboardPage = () => {
             icon: showCalendar ? Focus : LayoutGrid,
             onSelect: () => setShowCalendar(!showCalendar),
         },
+        ...(historyDate !== null ? [{
+            id: "history-back-to-today",
+            label: t.actionBackToToday,
+            icon: RotateCcw,
+            onSelect: () => navigateToDay(null),
+        }] : []),
+        ...(previousDay(historyDate, historyBounds) !== undefined ? [{
+            id: "history-previous-day",
+            label: t.actionPreviousDay,
+            icon: ChevronLeft,
+            onSelect: () => {
+                const day = previousDay(historyDate, historyBounds);
+                if (day !== undefined) navigateToDay(day);
+            },
+        }] : []),
+        ...(historyBounds?.firstDate ? [{
+            id: "history-go-to-date",
+            label: t.actionGoToDate,
+            icon: CalendarDays,
+            // After the palette closes, so the picker isn't dismissed with it.
+            onSelect: () => { setTimeout(() => openDatePicker(historyDateInputRef.current), 0); },
+        }] : []),
         {
             id: "show-tour",
             label: t.actionShowTour,
@@ -1688,7 +1796,7 @@ const DashboardPage = () => {
                             onTouchMove={handleTasksPanelTouchMove}
                             onTouchEnd={handleTasksPanelTouchEnd}
                             onTouchCancel={handleTasksPanelTouchEnd}
-                            className={`${mobileView === "tasks" ? "flex" : "hidden"} sm:flex flex-1 rounded-2xl bg-white dark:bg-gray-900 shadow-md flex-col overflow-y-auto overscroll-y-contain transition-colors duration-500 ease-in-out sm:ml-4`}
+                            className={`${mobileView === "tasks" ? "flex" : "hidden"} sm:flex flex-1 rounded-2xl ${historyDate !== null ? "bg-gray-50 dark:bg-gray-950" : "bg-white dark:bg-gray-900"} shadow-md flex-col overflow-y-auto overscroll-y-contain transition-colors duration-500 ease-in-out sm:ml-4`}
                         >
                             {/* Pull-to-refresh indicator — a growing strip above
                                 the real content, only ever tall while a touch
@@ -1715,13 +1823,25 @@ const DashboardPage = () => {
 
                             <div className="p-4 sm:p-6 mx-auto w-full max-w-4xl transition-all duration-500 ease-in-out">
 
+                                {/* Day navigator: ‹ date ›, like a paper planner. Sticky
+                                    only in history, where there's no selection toolbar
+                                    competing for the top edge. */}
+                                <DayNavigator
+                                    currentDay={historyDate}
+                                    today={todayDate}
+                                    bounds={historyBounds}
+                                    onNavigate={navigateToDay}
+                                    keyboardEnabled={!(isSettingsOpen || isAiModalOpen || paletteOpen || showFeedbackModal || showChangePasswordModal || showEditAliasModal || showNotesModal || showOnboarding || showTrash || showRoutines)}
+                                    dateInputRef={historyDateInputRef}
+                                    className={`mb-4 -mx-1 ${historyDate !== null ? "sticky top-0 z-20 py-1 bg-gray-50/95 dark:bg-gray-950/95 backdrop-blur-sm rounded-xl" : ""}`}
+                                />
+
                                 {/* TASKS HEADER + FOCUS MODE BUTTON */}
                                 <div className="mb-6 flex justify-between items-start">
                                     <div>
                                         <h1 className="text-2xl sm:text-3xl font-bold text-gray-800 dark:text-gray-100">{ getGreeting(alias) }</h1>
-                                        <p className="text-gray-500 dark:text-gray-500 mt-1 capitalize">{today}</p>
                                         <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 flex items-center gap-1">
-                                            {totalPending === 0 ? (
+                                            {totalPending === 0 && historyDate === null ? (
                                                 <>
                                                     {t.noPendingTasks} <Coffee size={16} />
                                                 </>
@@ -1768,6 +1888,17 @@ const DashboardPage = () => {
                                     </div>
                                 </div>
 
+                                {/* A past day replaces everything below (search, sort,
+                                    selection, the editable list) with its read-only
+                                    snapshot; see DayHistoryView. */}
+                                {historyDate !== null ? (
+                                    <DayHistoryView
+                                        date={historyDate}
+                                        firstDate={historyBounds?.firstDate}
+                                        onBackToToday={() => navigateToDay(null)}
+                                    />
+                                ) : (
+                                <>
                                 {/* Client-side search over subject names and task titles —
                                     filters the list below and OverdueSection together via
                                     filteredSubjects, computed once above. */}
@@ -2126,6 +2257,8 @@ const DashboardPage = () => {
                                     onToggleSelectTask={handleToggleSelectTask}
                                     onLongPressSelectTask={handleLongPressSelectTask}
                                 />
+                                </>
+                                )}
                             </div>
                         </div>
 
