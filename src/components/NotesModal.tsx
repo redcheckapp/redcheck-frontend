@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
-import { X, StickyNote, Plus, Trash2, Loader2 } from "lucide-react";
+import { X, StickyNote, Plus, Trash2, Loader2, ArrowLeft, Pencil } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { useLanguage } from "../context/LanguageContext";
 import { useConfirm } from "../context/ConfirmContext";
 import { ModalOverlay } from "./ModalOverlay";
+import { NoteEditor } from "./NoteEditor";
+import { NoteMarkdown } from "./NoteMarkdown";
 import { createNote, deleteNote, getNotes, updateNote } from "../api/noteApi";
 import type { NoteResponse } from "../types";
 import { useSwipeToDismiss } from "../hooks/useSwipeToDismiss";
+import { plainFirstLine, toggleTaskAtLine } from "../utils/noteMarkdown";
 
 interface NotesModalProps {
     isOpen: boolean;
@@ -22,8 +25,8 @@ const translations = {
         emptyTitle: "Aún no tienes notas",
         emptyDesc: "Escribe la primera: prioridades, ideas, lo que sea.",
         edited: "Editada",
-        lblNote: "Nota",
-        phNote: "Escribe aquí...",
+        back: "Volver a las notas",
+        editNote: "Editar",
         btnCancel: "Cancelar",
         btnSave: "Guardar",
         deleteNote: "Borrar nota",
@@ -44,8 +47,8 @@ const translations = {
         emptyTitle: "No notes yet",
         emptyDesc: "Write your first one: priorities, ideas, anything.",
         edited: "Edited",
-        lblNote: "Note",
-        phNote: "Write here...",
+        back: "Back to notes",
+        editNote: "Edit",
         btnCancel: "Cancel",
         btnSave: "Save",
         deleteNote: "Delete note",
@@ -66,8 +69,6 @@ const NOTE_MAX_LENGTH = 5000;
 // null id = a new note that hasn't been saved yet.
 type Editing = { id: number | null; content: string };
 
-const firstLine = (content: string) => content.split("\n").find(line => line.trim())?.trim() ?? content;
-
 export const NotesModal = ({ isOpen, onClose }: NotesModalProps) => {
     const { language } = useLanguage();
     const t = translations[language as keyof typeof translations];
@@ -77,6 +78,8 @@ export const NotesModal = ({ isOpen, onClose }: NotesModalProps) => {
     // null = still loading.
     const [notes, setNotes] = useState<NoteResponse[] | null>(null);
     const [editing, setEditing] = useState<Editing | null>(null);
+    // The note open for reading (rendered), when not editing.
+    const [viewingId, setViewingId] = useState<number | null>(null);
     const [saving, setSaving] = useState(false);
 
     // Every open starts from a fresh list on the list screen. Render-phase
@@ -88,8 +91,11 @@ export const NotesModal = ({ isOpen, onClose }: NotesModalProps) => {
         if (isOpen) {
             setNotes(null);
             setEditing(null);
+            setViewingId(null);
         }
     }
+
+    const viewing = viewingId === null ? null : notes?.find(note => note.id === viewingId) ?? null;
 
     const errLoad = t.errLoad;
     useEffect(() => {
@@ -123,6 +129,8 @@ export const NotesModal = ({ isOpen, onClose }: NotesModalProps) => {
             // Saved notes are the most recently updated, so they go first.
             setNotes(prev => [saved, ...(prev ?? []).filter(note => note.id !== saved.id)]);
             setEditing(null);
+            // Back to the note, rendered.
+            setViewingId(saved.id);
             toast.success(t.successSave);
         } catch (error) {
             console.error("Error saving note:", error);
@@ -143,10 +151,28 @@ export const NotesModal = ({ isOpen, onClose }: NotesModalProps) => {
         try {
             await deleteNote(note.id);
             setNotes(prev => (prev ?? []).filter(n => n.id !== note.id));
+            setViewingId(null);
             toast.success(t.successDelete);
         } catch (error) {
             console.error("Error deleting note:", error);
             toast.error(t.errDelete);
+        }
+    };
+
+    // Ticking a checklist item while reading: flips that line and saves at
+    // once, showing the change first and putting it back if the save fails.
+    const handleToggleTask = async (note: NoteResponse, line: number) => {
+        const content = toggleTaskAtLine(note.content, line);
+        if (content === note.content) return;
+        const replace = (next: NoteResponse) =>
+            setNotes(prev => (prev ?? []).map(n => (n.id === next.id ? next : n)));
+        replace({ ...note, content });
+        try {
+            replace(await updateNote(note.id, { content }));
+        } catch (error) {
+            console.error("Error saving note:", error);
+            replace(note);
+            toast.error(t.errSave);
         }
     };
 
@@ -155,12 +181,12 @@ export const NotesModal = ({ isOpen, onClose }: NotesModalProps) => {
 
     const { sheetRef, handlers: swipeHandlers } = useSwipeToDismiss(handleClose);
 
-    const fieldClass = "w-full bg-gray-50 dark:bg-gray-800/60 border border-transparent text-gray-800 dark:text-gray-100 rounded-xl p-3 text-sm placeholder:text-gray-500 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-red-300/70 dark:focus:ring-red-500/40 focus:bg-white dark:focus:bg-gray-900 focus:border-red-200 dark:focus:border-red-900/50 transition-all duration-200 resize-none";
+    const iconButtonClass = "shrink-0 p-2 text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 active:scale-95 rounded-xl transition-all duration-200";
 
     return (
         <ModalOverlay isOpen={isOpen} onClose={handleClose}>
             {(isVisible) => (
-                <div ref={sheetRef} className={`bg-white dark:bg-gray-900 rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-md max-h-[85vh] overflow-hidden flex flex-col border border-transparent dark:border-gray-800 pb-[env(safe-area-inset-bottom)] sm:pb-0 transition-all duration-200 ${isVisible ? "opacity-100 translate-y-0 sm:scale-100" : "opacity-0 translate-y-full sm:translate-y-0 sm:scale-95"}`}>
+                <div ref={sheetRef} className={`bg-white dark:bg-gray-900 rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-lg max-h-[85vh] overflow-hidden flex flex-col border border-transparent dark:border-gray-800 pb-[env(safe-area-inset-bottom)] sm:pb-0 transition-all duration-200 ${isVisible ? "opacity-100 translate-y-0 sm:scale-100" : "opacity-0 translate-y-full sm:translate-y-0 sm:scale-95"}`}>
                     <div {...swipeHandlers} className="sm:hidden flex justify-center pt-2.5 pb-1.5 shrink-0 touch-none" aria-hidden="true">
                         <span className="w-9 h-1.5 rounded-full bg-gray-300 dark:bg-gray-700" />
                     </div>
@@ -178,21 +204,13 @@ export const NotesModal = ({ isOpen, onClose }: NotesModalProps) => {
                     </div>
 
                     {editing ? (
-                        <div className="p-5 sm:p-6 flex flex-col gap-4">
-                            <label className="flex flex-col gap-1.5">
-                                <span className="flex items-center justify-between text-[11px] font-bold text-gray-500 dark:text-gray-500 uppercase tracking-wider px-0.5">
-                                    {t.lblNote}
-                                    <span className="normal-case font-medium text-gray-300 dark:text-gray-600">{editing.content.length}/{NOTE_MAX_LENGTH}</span>
-                                </span>
-                                <textarea
-                                    value={editing.content}
-                                    onChange={(e) => setEditing({ ...editing, content: e.target.value.slice(0, NOTE_MAX_LENGTH) })}
-                                    placeholder={t.phNote}
-                                    rows={8}
-                                    autoFocus
-                                    className={fieldClass}
-                                />
-                            </label>
+                        <div className="p-5 sm:p-6 flex flex-col gap-4 min-h-0 overflow-y-auto">
+                            <NoteEditor
+                                value={editing.content}
+                                onChange={(content) => setEditing({ ...editing, content })}
+                                maxLength={NOTE_MAX_LENGTH}
+                                autoFocus
+                            />
                             <div className="flex items-center justify-end gap-2">
                                 <button type="button" onClick={() => setEditing(null)} disabled={saving} className="px-4 py-2 text-xs font-bold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 active:scale-95 rounded-xl transition-all duration-200 disabled:opacity-50">
                                     {t.btnCancel}
@@ -206,6 +224,30 @@ export const NotesModal = ({ isOpen, onClose }: NotesModalProps) => {
                                     {saving && <Loader2 size={14} className="animate-spin" />}
                                     {t.btnSave}
                                 </button>
+                            </div>
+                        </div>
+                    ) : viewing ? (
+                        <div className="flex flex-col min-h-0">
+                            <div className="flex items-center gap-1 px-3 sm:px-4 pt-3 shrink-0">
+                                <button type="button" onClick={() => setViewingId(null)} aria-label={t.back} title={t.back} className={iconButtonClass}>
+                                    <ArrowLeft size={18} />
+                                </button>
+                                <span className="flex-1 min-w-0 text-[11px] text-gray-500 dark:text-gray-500 truncate">
+                                    {t.edited} {formatEdited(viewing.updatedAt)}
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={() => setEditing({ id: viewing.id, content: viewing.content })}
+                                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 active:scale-95 rounded-xl transition-all duration-200"
+                                >
+                                    <Pencil size={14} /> {t.editNote}
+                                </button>
+                                <button type="button" onClick={() => handleDelete(viewing)} aria-label={t.deleteNote} title={t.deleteNote} className={`${iconButtonClass} hover:!text-red-600 dark:hover:!text-red-400 hover:!bg-red-50 dark:hover:!bg-red-900/30`}>
+                                    <Trash2 size={16} />
+                                </button>
+                            </div>
+                            <div className="px-5 sm:px-6 pt-2 pb-5 sm:pb-6 overflow-y-auto min-h-0">
+                                <NoteMarkdown content={viewing.content} onToggleTask={(line) => handleToggleTask(viewing, line)} />
                             </div>
                         </div>
                     ) : (
@@ -233,10 +275,10 @@ export const NotesModal = ({ isOpen, onClose }: NotesModalProps) => {
                                         <li key={note.id} className="group flex items-center gap-1 rounded-xl bg-gray-50 dark:bg-gray-800/60 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
                                             <button
                                                 type="button"
-                                                onClick={() => setEditing({ id: note.id, content: note.content })}
+                                                onClick={() => setViewingId(note.id)}
                                                 className="flex-1 min-w-0 text-left px-3 py-2.5"
                                             >
-                                                <span className="block truncate text-sm font-medium text-gray-800 dark:text-gray-100">{firstLine(note.content)}</span>
+                                                <span className="block truncate text-sm font-medium text-gray-800 dark:text-gray-100">{plainFirstLine(note.content)}</span>
                                                 <span className="block text-[11px] text-gray-500 dark:text-gray-500 mt-0.5">{t.edited} {formatEdited(note.updatedAt)}</span>
                                             </button>
                                             <button
