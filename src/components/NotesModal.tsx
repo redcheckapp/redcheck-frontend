@@ -183,10 +183,12 @@ export const NotesModal = ({ isOpen, onClose }: NotesModalProps) => {
 
     const iconButtonClass = "shrink-0 p-2 text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 active:scale-95 rounded-xl transition-all duration-200";
 
+    // Scrollbars are hidden everywhere inside the modal (the rendered note,
+    // the list, the editor and its preview); scrolling still works.
     return (
         <ModalOverlay isOpen={isOpen} onClose={handleClose}>
             {(isVisible) => (
-                <div ref={sheetRef} className={`bg-white dark:bg-gray-900 rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-lg max-h-[85vh] overflow-hidden flex flex-col border border-transparent dark:border-gray-800 pb-[env(safe-area-inset-bottom)] sm:pb-0 transition-all duration-200 ${isVisible ? "opacity-100 translate-y-0 sm:scale-100" : "opacity-0 translate-y-full sm:translate-y-0 sm:scale-95"}`}>
+                <div ref={sheetRef} className={`bg-white dark:bg-gray-900 rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-lg max-h-[85vh] overflow-hidden flex flex-col [&_*]:[scrollbar-width:none] [&_*::-webkit-scrollbar]:hidden border border-transparent dark:border-gray-800 pb-[env(safe-area-inset-bottom)] sm:pb-0 transition-all duration-200 ${isVisible ? "opacity-100 translate-y-0 sm:scale-100" : "opacity-0 translate-y-full sm:translate-y-0 sm:scale-95"}`}>
                     <div {...swipeHandlers} className="sm:hidden flex justify-center pt-2.5 pb-1.5 shrink-0 touch-none" aria-hidden="true">
                         <span className="w-9 h-1.5 rounded-full bg-gray-300 dark:bg-gray-700" />
                     </div>
