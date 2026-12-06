@@ -6,7 +6,7 @@ import { Check, Coffee, Plus, Focus, LayoutGrid, Menu, Calendar, ListChecks, Bar
 import { DayNavigator } from "../components/DayNavigator";
 import { DayHistoryView } from "../components/DayHistoryView";
 import { getHistoryBounds } from "../api/historyApi";
-import { decideSwipe, nextDay, openDatePicker, previousDay, resolveDayParam, todayIso } from "../utils/dayHistory";
+import { decideSwipe, nextDay, previousDay, resolveDayParam, todayIso } from "../utils/dayHistory";
 import { ArchivedSubjectsPopover } from "../components/ArchivedSubjectsPopover";
 import type { CommandAction } from "../components/CommandPalette";
 import { ProgressHeatmap } from "../components/ProgressHeatmap";
@@ -701,9 +701,9 @@ const DashboardPage = () => {
     const todayDate = todayIso();
     const historyDate = resolveDayParam(searchParams.get("day"), todayDate, historyBounds);
     const historyEntryPushedRef = useRef(false);
-    // The hidden date input inside DayNavigator, so the command palette's
-    // "Go to date…" can open the same picker.
-    const historyDateInputRef = useRef<HTMLInputElement | null>(null);
+    // DayNavigator's date picker, held here so the command palette's
+    // "Go to date…" can open it and Escape closes it before anything else.
+    const [historyPickerOpen, setHistoryPickerOpen] = useState(false);
 
     const navigateToDay = useCallback((day: string | null) => {
         if (day === historyDate) return;
@@ -1334,7 +1334,10 @@ const DashboardPage = () => {
             if (e.key !== "Escape") return;
             if (isSettingsOpen || isAiModalOpen || paletteOpen || showFeedbackModal || showChangePasswordModal || showEditAliasModal || showNotesModal) return;
 
-            if (mobileSidebarOpen) {
+            if (historyPickerOpen) {
+                // Only the picker: Escape never also leaves the past day.
+                setHistoryPickerOpen(false);
+            } else if (mobileSidebarOpen) {
                 setMobileSidebarOpen(false);
             } else if (historyDate !== null && !showTrash && !showRoutines) {
                 navigateToDay(null);
@@ -1380,7 +1383,8 @@ const DashboardPage = () => {
         subjectSelectionMode,
         searchQuery,
         historyDate,
-        navigateToDay
+        navigateToDay,
+        historyPickerOpen
     ]);
 
     const subjectStats = useMemo(() => {
@@ -1600,7 +1604,7 @@ const DashboardPage = () => {
             label: t.actionGoToDate,
             icon: CalendarDays,
             // After the palette closes, so the picker isn't dismissed with it.
-            onSelect: () => { setTimeout(() => openDatePicker(historyDateInputRef.current), 0); },
+            onSelect: () => { setTimeout(() => setHistoryPickerOpen(true), 0); },
         }] : []),
         {
             id: "show-tour",
@@ -1841,7 +1845,8 @@ const DashboardPage = () => {
                                     bounds={historyBounds}
                                     onNavigate={navigateToDay}
                                     keyboardEnabled={!(isSettingsOpen || isAiModalOpen || paletteOpen || showFeedbackModal || showChangePasswordModal || showEditAliasModal || showNotesModal || showOnboarding || showTrash || showRoutines)}
-                                    dateInputRef={historyDateInputRef}
+                                    pickerOpen={historyPickerOpen}
+                                    onPickerOpenChange={setHistoryPickerOpen}
                                     className={`mb-4 -mx-1 ${historyDate !== null ? "sticky top-0 z-20 py-1 bg-gray-50/95 dark:bg-[#0c1321]/95 backdrop-blur-sm rounded-xl" : ""}`}
                                 />
 

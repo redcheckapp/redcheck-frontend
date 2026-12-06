@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-    addDays, decideSwipe, isHistoryShortcutTarget, nextDay, parseIsoDate, previousDay,
+    addDays, addMonths, decideSwipe, isHistoryShortcutTarget, monthGrid, nextDay, parseIsoDate, previousDay,
     resolveDayParam, summarize, toIsoDate, visibleSubjects,
 } from "./dayHistory";
 import type { DayHistory, DayHistoryBounds, SnapshotSubject } from "../types";
@@ -21,6 +21,36 @@ describe("dates", () => {
         expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
         expect(addDays("2026-03-01", -1)).toBe("2026-02-28");
         expect(toIsoDate(new Date(2026, 0, 5))).toBe("2026-01-05");
+    });
+});
+
+describe("monthGrid", () => {
+    it("pads whole weeks starting on Monday", () => {
+        // December 2026 starts on a Tuesday.
+        const weeks = monthGrid(2026, 11);
+        expect(weeks[0][0]).toBe("2026-11-30");
+        expect(weeks[0][1]).toBe("2026-12-01");
+        expect(weeks.at(-1)?.at(-1)).toBe("2027-01-03");
+        expect(weeks.every(week => week.length === 7)).toBe(true);
+        expect(weeks).toHaveLength(5);
+    });
+
+    it("can start on Sunday", () => {
+        expect(monthGrid(2026, 11, 0)[0][0]).toBe("2026-11-29");
+    });
+
+    it("shows six weeks when the month needs them", () => {
+        // August 2026 starts on a Saturday and has 31 days.
+        const weeks = monthGrid(2026, 7);
+        expect(weeks).toHaveLength(6);
+        expect(weeks[0][5]).toBe("2026-08-01");
+        expect(weeks[5][0]).toBe("2026-08-31");
+    });
+
+    it("steps months keeping the day inside the shorter month", () => {
+        expect(addMonths("2026-01-31", 1)).toBe("2026-02-28");
+        expect(addMonths("2026-12-15", 1)).toBe("2027-01-15");
+        expect(addMonths("2026-03-31", -1)).toBe("2026-02-28");
     });
 });
 

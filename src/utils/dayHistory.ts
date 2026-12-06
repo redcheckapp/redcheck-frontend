@@ -85,19 +85,31 @@ export const summarize = (subjects: SnapshotSubject[]) => {
     };
 };
 
-// Opens a native date input's picker, falling back to a click where
-// showPicker() isn't supported (same approach as AgendaView's jump-to-date).
-export const openDatePicker = (input: HTMLInputElement | null) => {
-    if (!input) return;
-    try {
-        if (typeof input.showPicker === "function") {
-            input.showPicker();
-            return;
-        }
-    } catch {
-        // Falls through to click() below.
-    }
-    input.click();
+// --- Date picker ---
+
+// The weeks a month calendar shows, as ISO dates: whole weeks, so the first
+// and last are padded with days from the neighbouring months. `month` is
+// 0-based like Date's; `weekStartsOn` 0 = Sunday, 1 = Monday.
+export const monthGrid = (year: number, month: number, weekStartsOn = 1): string[][] => {
+    const first = new Date(year, month, 1);
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const lead = (first.getDay() - weekStartsOn + 7) % 7;
+    const weekCount = Math.ceil((lead + daysInMonth) / 7);
+    const start = toIsoDate(new Date(year, month, 1 - lead));
+    return Array.from({ length: weekCount }, (_, w) =>
+        Array.from({ length: 7 }, (_, d) => addDays(start, w * 7 + d))
+    );
+};
+
+// The same day `months` months away, kept inside the shorter month
+// (31 Jan + 1 month = 28 Feb).
+export const addMonths = (iso: string, months: number): string => {
+    const date = parseIsoDate(iso);
+    if (!date) throw new Error(`Not an ISO date: ${iso}`);
+    const target = new Date(date.getFullYear(), date.getMonth() + months, 1);
+    const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+    target.setDate(Math.min(date.getDate(), lastDay));
+    return toIsoDate(target);
 };
 
 // --- Mobile page-flip swipe ---

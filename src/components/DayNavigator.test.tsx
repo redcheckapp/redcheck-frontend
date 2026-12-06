@@ -63,12 +63,40 @@ describe("DayNavigator", () => {
         expect(onNavigate).not.toHaveBeenCalled();
     });
 
-    it("clamps a picked date into the range with history", () => {
+    it("picks a day from the in-app picker, and today means today", () => {
         const onNavigate = renderNavigator("2026-12-01");
-        const input = document.querySelector('input[type="date"]') as HTMLInputElement;
-        fireEvent.change(input, { target: { value: "2026-11-01" } });
-        expect(onNavigate).toHaveBeenLastCalledWith("2026-11-20");
-        fireEvent.change(input, { target: { value: TODAY } });
+        expect(document.querySelector('input[type="date"]')).toBeNull();
+
+        fireEvent.click(screen.getByRole("button", { name: "Go to a date" }));
+        fireEvent.click(screen.getByRole("button", { name: "Previous month" }));
+        fireEvent.click(screen.getByRole("button", { name: "Thursday, November 26, 2026" }));
+        expect(onNavigate).toHaveBeenLastCalledWith("2026-11-26");
+        expect(screen.queryByRole("dialog")).toBeNull();
+
+        fireEvent.click(screen.getByRole("button", { name: "Go to a date" }));
+        fireEvent.click(screen.getByRole("button", { name: "Today" }));
         expect(onNavigate).toHaveBeenLastCalledWith(null);
+    });
+
+    it("clamps a day after the newest snapshot to it", () => {
+        const onNavigate = renderNavigator("2026-12-01", { bounds: { firstDate: "2026-11-20", lastDate: "2026-12-03" } });
+        fireEvent.click(screen.getByRole("button", { name: "Go to a date" }));
+        fireEvent.click(screen.getByRole("button", { name: "Saturday, December 5, 2026" }));
+        expect(onNavigate).toHaveBeenLastCalledWith("2026-12-03");
+    });
+
+    it("leaves the arrow keys to the picker while it's open", () => {
+        const onNavigate = renderNavigator("2026-12-01", { keyboardEnabled: true });
+        fireEvent.click(screen.getByRole("button", { name: "Go to a date" }));
+        fireEvent.keyDown(window, { key: "ArrowLeft" });
+        expect(onNavigate).not.toHaveBeenCalled();
+    });
+
+    it("can be opened from outside, as the command palette does", () => {
+        const onPickerOpenChange = vi.fn();
+        renderNavigator("2026-12-01", { pickerOpen: true, onPickerOpenChange });
+        expect(screen.getByRole("dialog", { name: "Go to a date" })).toBeTruthy();
+        fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+        expect(onPickerOpenChange).toHaveBeenCalledWith(false);
     });
 });

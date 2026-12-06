@@ -1,8 +1,9 @@
-import { useEffect, useRef, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 import type { DayHistoryBounds } from "../types";
-import { isHistoryShortcutTarget, nextDay, openDatePicker, parseIsoDate, previousDay } from "../utils/dayHistory";
+import { isHistoryShortcutTarget, nextDay, parseIsoDate, previousDay } from "../utils/dayHistory";
+import { DayPicker, type DayPickerCloseReason } from "./DayPicker";
 
 interface DayNavigatorProps {
     // The day shown: null = today, otherwise a past "YYYY-MM-DD".
@@ -14,8 +15,11 @@ interface DayNavigatorProps {
     // ←/→ and T, only while nothing else (a modal, the palette) has the
     // keyboard. Escape is handled by the dashboard's own Escape cascade.
     keyboardEnabled?: boolean;
-    // Lets the command palette's "Go to date…" open the same picker.
-    dateInputRef?: RefObject<HTMLInputElement | null>;
+    // The date picker's open state, controlled by the dashboard so the
+    // command palette's "Go to date…" and the Escape cascade can reach it.
+    // Left out, the navigator keeps it itself.
+    pickerOpen?: boolean;
+    onPickerOpenChange?: (open: boolean) => void;
     className?: string;
 }
 
@@ -37,17 +41,30 @@ const translations = {
 // The date header on top of the Tasks panel: ‹ date ›, like the top of a
 // paper planner's page. Shown on today too, so going back is discoverable.
 export const DayNavigator = ({
-    currentDay, today, bounds, onNavigate, keyboardEnabled = false, dateInputRef, className = "",
+    currentDay, today, bounds, onNavigate, keyboardEnabled = false, pickerOpen, onPickerOpenChange, className = "",
 }: DayNavigatorProps) => {
     const { language } = useLanguage();
     const t = translations[language as keyof typeof translations];
     const locale = language === "es" ? "es-ES" : "en-US";
-    const ownInputRef = useRef<HTMLInputElement | null>(null);
-    const inputRef = dateInputRef ?? ownInputRef;
+    const pickerButtonRef = useRef<HTMLButtonElement | null>(null);
+
+    const [ownPickerOpen, setOwnPickerOpen] = useState(false);
+    const isPickerOpen = pickerOpen ?? ownPickerOpen;
+    const setPickerOpen = useCallback((open: boolean) => {
+        if (onPickerOpenChange) onPickerOpenChange(open);
+        else setOwnPickerOpen(open);
+    }, [onPickerOpenChange]);
+    const closePicker = useCallback((reason: DayPickerCloseReason) => {
+        setPickerOpen(false);
+        // A click outside already put focus where the user clicked.
+        if (reason !== "outside") pickerButtonRef.current?.focus();
+    }, [setPickerOpen]);
 
     const prev = previousDay(currentDay, bounds);
     const next = nextDay(currentDay, bounds);
     const hasHistory = Boolean(bounds?.firstDate);
+    // The arrow keys belong to the picker's grid while it's open.
+    const shortcutsOn = keyboardEnabled && !isPickerOpen;
 
     // Kept in a ref so the keydown listener below always calls the latest
     // values without re-subscribing on every render.
@@ -57,7 +74,7 @@ export const DayNavigator = ({
     });
 
     useEffect(() => {
-        if (!keyboardEnabled) return;
+        if (!shortcutsOn) return;
         const handleKeyDown = (e: KeyboardEvent) => {
             if (!isHistoryShortcutTarget(e)) return;
             const { prev: p, next: n, currentDay: day, onNavigate: go } = latest.current;
@@ -74,7 +91,7 @@ export const DayNavigator = ({
         };
         window.addEventListener("keydown", handleKeyDown);
         return () => window.removeEventListener("keydown", handleKeyDown);
-    }, [keyboardEnabled]);
+    }, [shortcutsOn]);
 
     const shownDate = parseIsoDate(currentDay ?? today) ?? new Date();
     const sameYear = shownDate.getFullYear() === new Date().getFullYear();
@@ -131,30 +148,29 @@ export const DayNavigator = ({
                 <ChevronRight size={20} strokeWidth={2.5} />
             </button>
 
-            <div className="relative">
-                <button
-                    type="button"
-                    onClick={() => openDatePicker(inputRef.current)}
-                    disabled={!hasHistory}
-                    aria-label={t.goToDate}
-                    title={t.goToDate}
-                    className={arrowClass}
-                >
-                    <CalendarDays size={18} strokeWidth={2.25} />
-                </button>
-                {/* Visually hidden; only its native picker is used. */}
-                <input
-                    ref={inputRef}
-                    type="date"
-                    tabIndex={-1}
-                    aria-hidden="true"
-                    min={bounds?.firstDate ?? undefined}
-                    max={today}
-                    value={currentDay ?? today}
-                    onChange={(e) => handlePick(e.target.value)}
-                    className="absolute inset-0 w-full h-full opacity-0 pointer-events-none"
+            <button
+                ref={pickerButtonRef}
+                type="button"
+                onClick={() => setPickerOpen(!isPickerOpen)}
+                disabled={!hasHistory}
+                aria-label={t.goToDate}
+                title={t.goToDate}
+                aria-haspopup="dialog"
+                aria-expanded={isPickerOpen}
+                className={`${arrowClass} ${isPickerOpen ? "text-gray-800 dark:text-gray-100 bg-gray-100 dark:bg-gray-800" : ""}`}
+            >
+                <CalendarDays size={18} strokeWidth={2.25} />
+            </button>
+            {isPickerOpen && bounds?.firstDate && (
+                <DayPicker
+                    selected={currentDay ?? today}
+                    today={today}
+                    min={bounds.firstDate}
+                    onPick={handlePick}
+                    onClose={closePicker}
+                    anchorRef={pickerButtonRef}
                 />
-            </div>
+            )}
         </div>
     );
 };
