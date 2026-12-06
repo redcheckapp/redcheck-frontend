@@ -1793,13 +1793,15 @@ const DashboardPage = () => {
                             </div>
 
                             {/* --- BLOCK 2: TASKS (CENTER) --- */}
+                            {/* Scrollbar hidden; the panel still scrolls by wheel,
+                                trackpad, touch and keyboard. */}
                         <div
                             ref={tasksScrollRef}
                             onTouchStart={handleTasksPanelTouchStart}
                             onTouchMove={handleTasksPanelTouchMove}
                             onTouchEnd={handleTasksPanelTouchEnd}
                             onTouchCancel={handleTasksPanelTouchEnd}
-                            className={`${mobileView === "tasks" ? "flex" : "hidden"} sm:flex flex-1 rounded-2xl ${historyDate !== null ? "bg-gray-50 dark:bg-gray-950" : "bg-white dark:bg-gray-900"} shadow-md flex-col overflow-y-auto overscroll-y-contain transition-colors duration-500 ease-in-out sm:ml-4`}
+                            className={`${mobileView === "tasks" ? "flex" : "hidden"} sm:flex flex-1 rounded-2xl ${historyDate !== null ? "bg-gray-50 dark:bg-gray-950" : "bg-white dark:bg-gray-900"} shadow-md flex-col overflow-y-auto overscroll-y-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden transition-colors duration-500 ease-in-out sm:ml-4`}
                         >
                             {/* Pull-to-refresh indicator — a growing strip above
                                 the real content, only ever tall while a touch
