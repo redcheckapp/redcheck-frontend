@@ -255,11 +255,11 @@ export const NoteEditor = ({ value, onChange, maxLength, autoFocus = false }: No
                         aria-label={t.lblNote}
                         rows={10}
                         autoFocus={autoFocus}
-                        className="w-full bg-gray-50 dark:bg-gray-800/60 border border-transparent text-gray-800 dark:text-gray-100 rounded-xl p-3 text-sm font-mono leading-relaxed placeholder:font-sans placeholder:text-gray-500 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-red-300/70 dark:focus:ring-red-500/40 focus:bg-white dark:focus:bg-gray-900 focus:border-red-200 dark:focus:border-red-900/50 transition-all duration-200 resize-none"
+                        className="w-full md:min-h-[24rem]bg-gray-50 dark:bg-gray-800/60 border border-transparent text-gray-800 dark:text-gray-100 rounded-xl p-3 text-sm font-mono leading-relaxed placeholder:font-sans placeholder:text-gray-500 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-red-300/70 dark:focus:ring-red-500/40 focus:bg-white dark:focus:bg-gray-900 focus:border-red-200 dark:focus:border-red-900/50 transition-all duration-200 resize-none"
                     />
                 </>
             ) : (
-                <div role="tabpanel" aria-label={t.preview} className="min-h-[15rem] max-h-[50vh] overflow-y-auto rounded-xl border border-gray-100 dark:border-gray-800 p-3">
+                <div role="tabpanel" aria-label={t.preview} className="min-h-[15rem] md:min-h-[24rem] max-h-[50vh] md:max-h-[60vh] overflow-y-auto rounded-xl border border-gray-100 dark:border-gray-800 p-3">
                     {value.trim()
                         ? <NoteMarkdown content={value} />
                         : <p className="text-sm text-gray-400 dark:text-gray-500">{t.previewEmpty}</p>}
