@@ -15,14 +15,23 @@ const makeNote = (id: number, content: string): NoteResponse => ({
     updatedAt: "2026-12-05T10:00:00",
 });
 
-const renderModal = () =>
+const renderModal = (onClose = vi.fn()) => {
     render(
         <LanguageProvider>
             <ThemeProvider>
-                <NotesModal isOpen onClose={vi.fn()} />
+                <NotesModal isOpen onClose={onClose} />
             </ThemeProvider>
         </LanguageProvider>
     );
+    return onClose;
+};
+
+// The dimmed backdrop: the parent of the dialog's card.
+const backdrop = () => screen.getByRole("heading", { name: "Notes" }).closest(".rounded-t-3xl")!.parentElement!;
+const clickBackdrop = () => {
+    fireEvent.mouseDown(backdrop());
+    fireEvent.click(backdrop());
+};
 
 describe("NotesModal", () => {
     beforeEach(() => {
@@ -112,6 +121,44 @@ describe("NotesModal", () => {
 
         expect(updateNote).toHaveBeenCalledWith(1, { content: "Weekend\n- [x] gym\n- [ ] shop" });
         await waitFor(() => expect((screen.getAllByRole("checkbox")[0] as HTMLInputElement).checked).toBe(true));
+    });
+
+    it("closes on a click outside on the list and on a rendered note", async () => {
+        vi.mocked(getNotes).mockResolvedValue([makeNote(1, "Weekend")]);
+        const onClose = renderModal();
+        await screen.findByText("Weekend");
+
+        // A click inside the card doesn't count.
+        fireEvent.mouseDown(screen.getByText("New note"));
+        fireEvent.click(screen.getByText("Weekend"));
+        expect(onClose).not.toHaveBeenCalled();
+
+        clickBackdrop();
+        expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it("stays open on a click outside while writing or editing a note", async () => {
+        vi.mocked(getNotes).mockResolvedValue([makeNote(1, "Weekend")]);
+        const onClose = renderModal();
+
+        fireEvent.click(await screen.findByText("New note"));
+        clickBackdrop();
+        expect(onClose).not.toHaveBeenCalled();
+
+        fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+        fireEvent.click(screen.getByText("Weekend"));
+        fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+        clickBackdrop();
+        expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it("doesn't close when a text selection ends outside", async () => {
+        vi.mocked(getNotes).mockResolvedValue([makeNote(1, "Weekend")]);
+        const onClose = renderModal();
+        await screen.findByText("Weekend");
+        fireEvent.mouseDown(screen.getByText("Weekend"));
+        fireEvent.click(backdrop());
+        expect(onClose).not.toHaveBeenCalled();
     });
 
     it("puts the box back when that save fails", async () => {

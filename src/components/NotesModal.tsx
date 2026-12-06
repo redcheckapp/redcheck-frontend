@@ -181,6 +181,30 @@ export const NotesModal = ({ isOpen, onClose }: NotesModalProps) => {
 
     const { sheetRef, handlers: swipeHandlers } = useSwipeToDismiss(handleClose);
 
+    // A click on the dimmed backdrop (the card's parent) closes the modal,
+    // except while writing a new note or editing one, where it could lose
+    // what was typed. Only the backdrop counts, so clicks in toasts or the
+    // delete confirmation don't close it, and the press must start there
+    // too, so selecting text and releasing outside doesn't either.
+    const closesOnBackdrop = isOpen && editing === null;
+    useEffect(() => {
+        if (!closesOnBackdrop) return;
+        let pressedOnBackdrop = false;
+        const isBackdrop = (target: EventTarget | null) =>
+            target !== null && target === sheetRef.current?.parentElement;
+        const handleDown = (e: MouseEvent) => { pressedOnBackdrop = isBackdrop(e.target); };
+        const handleClick = (e: MouseEvent) => {
+            if (pressedOnBackdrop && isBackdrop(e.target)) onClose();
+            pressedOnBackdrop = false;
+        };
+        document.addEventListener("mousedown", handleDown);
+        document.addEventListener("click", handleClick);
+        return () => {
+            document.removeEventListener("mousedown", handleDown);
+            document.removeEventListener("click", handleClick);
+        };
+    }, [closesOnBackdrop, onClose, sheetRef]);
+
     const iconButtonClass = "shrink-0 p-2 text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 active:scale-95 rounded-xl transition-all duration-200";
 
     // Scrollbars are hidden everywhere inside the modal (the rendered note,
