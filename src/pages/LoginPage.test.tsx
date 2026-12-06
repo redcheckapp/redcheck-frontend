@@ -14,7 +14,7 @@ vi.mock("../api/authApi", () => ({
 
 // jsdom can't load Google's script, so the provider is a stand-in that
 // records its mounts. GoogleSignInButton is real; with the script never
-// loaded it only renders its two empty language slots.
+// loaded it only renders our own look, with Google's layer left empty.
 const google = vi.hoisted(() => ({ providerMounts: 0 }));
 
 vi.mock("@react-oauth/google", () => ({
@@ -25,10 +25,7 @@ vi.mock("@react-oauth/google", () => ({
     useGoogleOAuth: () => ({ clientId: "test-client-id", scriptLoadedSuccessfully: false }),
 }));
 
-const visibleGoogleVariant = () =>
-    screen.getAllByTestId(/^google-button-(es|en)$/)
-        .filter((el) => el.classList.contains("visible"))
-        .map((el) => el.dataset.testid);
+const googleLook = () => screen.getByTestId("google-button-look");
 
 // Cookies win over localStorage in both contexts, so set them to pin the
 // starting language and theme.
@@ -106,29 +103,27 @@ describe("LoginPage Google button", () => {
         google.providerMounts = 0;
     });
 
-    it("shows the variant for the app language and follows a switch without remounting", async () => {
+    it("shows the button text in the app language and follows a switch without remounting", async () => {
         startWith("es", "light");
         await renderFreshLoginPageWithClientId("test-client-id.apps.googleusercontent.com");
-        expect(visibleGoogleVariant()).toEqual(["google-button-es"]);
+        expect(googleLook()).toHaveTextContent("Continuar con Google");
 
         // Two toggles render (mobile row + floating); either switches.
         fireEvent.click(screen.getAllByTitle("Switch to English")[0]);
-        expect(visibleGoogleVariant()).toEqual(["google-button-en"]);
+        expect(googleLook()).toHaveTextContent("Continue with Google");
         expect(google.providerMounts).toBe(1);
 
         vi.unstubAllEnvs();
         vi.resetModules();
     });
 
-    it("keeps the same button, in the same fixed box, after a theme switch", async () => {
+    it("turns the button dark on a theme switch, in the same fixed box", async () => {
         startWith("en", "light");
         await renderFreshLoginPageWithClientId("test-client-id.apps.googleusercontent.com");
-        const before = screen.getByTestId("google-button-en");
-        expect(visibleGoogleVariant()).toEqual(["google-button-en"]);
+        expect(googleLook().className).toContain("bg-[#F2F2F2]");
 
         fireEvent.click(screen.getAllByTitle("Toggle theme")[0]);
-        expect(visibleGoogleVariant()).toEqual(["google-button-en"]);
-        expect(screen.getByTestId("google-button-en")).toBe(before);
+        expect(googleLook().className).toContain("bg-[#131314]");
         expect(screen.getByTestId("google-button-box").className).toContain("w-[280px]");
         expect(google.providerMounts).toBe(1);
 

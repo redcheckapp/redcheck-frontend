@@ -14,11 +14,7 @@ const gsi = {
     renderButton: vi.fn(),
 };
 
-const visibleVariants = () =>
-    ["es", "en"].filter((locale) => {
-        const el = screen.getByTestId(`google-button-${locale}`);
-        return el.classList.contains("visible") && el.getAttribute("aria-hidden") === "false" && !el.hasAttribute("inert");
-    });
+const noop = () => {};
 
 describe("GoogleSignInButton", () => {
     beforeEach(() => {
@@ -34,37 +30,41 @@ describe("GoogleSignInButton", () => {
 
     it("renders nothing from Google before the script loads", () => {
         oauth.scriptLoadedSuccessfully = false;
-        render(<GoogleSignInButton language="es" onSuccess={vi.fn()} onError={vi.fn()} />);
+        render(<GoogleSignInButton language="es" dark={false} onSuccess={noop} onError={noop} />);
         expect(gsi.initialize).not.toHaveBeenCalled();
         expect(gsi.renderButton).not.toHaveBeenCalled();
     });
 
-    it("initializes once and renders both languages in the dark style at width 280", () => {
-        render(<GoogleSignInButton language="es" onSuccess={vi.fn()} onError={vi.fn()} />);
+    it("renders Google's button once, at width 280, into a transparent layer on top", () => {
+        render(<GoogleSignInButton language="es" dark={false} onSuccess={noop} onError={noop} />);
 
         expect(gsi.initialize).toHaveBeenCalledTimes(1);
         expect(gsi.initialize.mock.calls[0][0]).toMatchObject({ client_id: "test-client-id" });
 
-        expect(gsi.renderButton).toHaveBeenCalledTimes(2);
-        const locales = gsi.renderButton.mock.calls.map(([, options]) => options.locale);
-        expect(locales.sort()).toEqual(["en", "es"]);
-        for (const [container, options] of gsi.renderButton.mock.calls) {
-            expect(options).toMatchObject({ theme: "filled_black", width: 280, text: "continue_with", shape: "pill" });
-            expect(container).toBe(screen.getByTestId(`google-button-${options.locale}`));
-        }
+        expect(gsi.renderButton).toHaveBeenCalledTimes(1);
+        const [container, options] = gsi.renderButton.mock.calls[0];
+        const layer = screen.getByTestId("google-button-real");
+        expect(container).toBe(layer);
+        expect(options).toMatchObject({ width: 280, shape: "pill", size: "large" });
+        expect(layer.className).toContain("opacity-0");
+        expect(layer.className).toContain("z-10");
     });
 
-    it("switches the visible language without re-rendering", () => {
-        const onSuccess = vi.fn();
-        const onError = vi.fn();
-        const { rerender } = render(<GoogleSignInButton language="es" onSuccess={onSuccess} onError={onError} />);
-        expect(visibleVariants()).toEqual(["es"]);
+    it("follows language and theme with our own look, without re-rendering Google's button", () => {
+        const { rerender } = render(<GoogleSignInButton language="es" dark={false} onSuccess={noop} onError={noop} />);
+        const look = screen.getByTestId("google-button-look");
+        expect(look).toHaveTextContent("Continuar con Google");
+        expect(look.className).toContain("bg-[#F2F2F2]");
+        expect(look).toHaveAttribute("aria-hidden", "true");
+        expect(screen.getByTestId("google-button-logo").className).toContain("bg-white");
 
-        rerender(<GoogleSignInButton language="en" onSuccess={onSuccess} onError={onError} />);
-        expect(visibleVariants()).toEqual(["en"]);
+        rerender(<GoogleSignInButton language="en" dark={true} onSuccess={noop} onError={noop} />);
+        expect(look).toHaveTextContent("Continue with Google");
+        expect(look.className).toContain("bg-[#131314]");
+        expect(screen.getByTestId("google-button-logo").className).toContain("bg-white");
 
         expect(gsi.initialize).toHaveBeenCalledTimes(1);
-        expect(gsi.renderButton).toHaveBeenCalledTimes(2);
+        expect(gsi.renderButton).toHaveBeenCalledTimes(1);
         expect(screen.getByTestId("google-button-box").className).toContain("w-[280px]");
     });
 
@@ -72,11 +72,10 @@ describe("GoogleSignInButton", () => {
         const first = vi.fn();
         const latest = vi.fn();
         const onError = vi.fn();
-        const { rerender } = render(<GoogleSignInButton language="es" onSuccess={first} onError={onError} />);
-        rerender(<GoogleSignInButton language="en" onSuccess={latest} onError={onError} />);
+        const { rerender } = render(<GoogleSignInButton language="es" dark={false} onSuccess={first} onError={onError} />);
+        rerender(<GoogleSignInButton language="en" dark={true} onSuccess={latest} onError={onError} />);
 
-        const { callback } = gsi.initialize.mock.calls[0][0];
-        callback({ credential: "google-jwt" });
+        gsi.initialize.mock.calls[0][0].callback({ credential: "google-jwt" });
 
         expect(latest).toHaveBeenCalledWith({ credential: "google-jwt", clientId: "test-client-id" });
         expect(first).not.toHaveBeenCalled();
@@ -85,7 +84,7 @@ describe("GoogleSignInButton", () => {
 
     it("calls onError when Google returns no credential", () => {
         const onError = vi.fn();
-        render(<GoogleSignInButton language="es" onSuccess={vi.fn()} onError={onError} />);
+        render(<GoogleSignInButton language="es" dark={false} onSuccess={noop} onError={onError} />);
 
         gsi.initialize.mock.calls[0][0].callback({});
         expect(onError).toHaveBeenCalledTimes(1);
