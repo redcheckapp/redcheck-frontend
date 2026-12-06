@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
-import { Bold, Code, Heading, HelpCircle, Italic, Link, List, ListChecks, ListOrdered, Quote } from "lucide-react";
+import { Bold, Code, Heading, HelpCircle, Italic, Link, List, ListChecks, ListOrdered, Quote, Table } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
-import { applyFormat, continueList, type Edit, type NoteFormat } from "../utils/noteMarkdown";
+import { applyFormat, continueList, insertTable, type Edit, type NoteFormat } from "../utils/noteMarkdown";
 import { NoteMarkdown } from "./NoteMarkdown";
 
 interface NoteEditorProps {
@@ -15,7 +15,8 @@ const translations = {
     es: {
         lblNote: "Nota",
         toolbar: "Formato",
-        phNote: "Escribe aquí... Usa la barra para dar formato.",
+        phNote: "Escribe aquí... (admite Markdown)",
+        column: "Columna",
         write: "Escribir",
         preview: "Vista previa",
         previewEmpty: "Nada que mostrar todavía.",
@@ -24,7 +25,7 @@ const translations = {
         helpHint: "Escribe así a la izquierda y se verá como a la derecha. También puedes usar los botones.",
         formats: {
             bold: "Negrita", italic: "Cursiva", heading: "Título", bullet: "Lista", numbered: "Lista numerada",
-            checklist: "Lista de tareas", link: "Enlace", quote: "Cita", code: "Código",
+            checklist: "Lista de tareas", link: "Enlace", quote: "Cita", code: "Código", table: "Tabla",
         },
         cheats: [
             ["**negrita**", "**negrita**"],
@@ -35,12 +36,14 @@ const translations = {
             ["- [ ] tarea", "☐ tarea"],
             ["[texto](https://…)", "[texto](https://example.com)"],
             ["> cita", "> cita"],
+            ["| a | b |", "Tabla (botón de la barra)"],
         ],
     },
     en: {
         lblNote: "Note",
         toolbar: "Formatting",
-        phNote: "Write here... Use the bar to format it.",
+        phNote: "Write here... (Markdown works)",
+        column: "Column",
         write: "Write",
         preview: "Preview",
         previewEmpty: "Nothing to preview yet.",
@@ -49,7 +52,7 @@ const translations = {
         helpHint: "Type it like the left side and it shows like the right. The buttons do it for you too.",
         formats: {
             bold: "Bold", italic: "Italic", heading: "Heading", bullet: "List", numbered: "Numbered list",
-            checklist: "Checklist", link: "Link", quote: "Quote", code: "Code",
+            checklist: "Checklist", link: "Link", quote: "Quote", code: "Code", table: "Table",
         },
         cheats: [
             ["**bold**", "**bold**"],
@@ -60,11 +63,14 @@ const translations = {
             ["- [ ] task", "☐ task"],
             ["[text](https://…)", "[text](https://example.com)"],
             ["> quote", "> quote"],
+            ["| a | b |", "Table (button in the bar)"],
         ],
     },
 };
 
-const TOOLBAR: { format: NoteFormat; icon: typeof Bold; shortcut?: string }[] = [
+type ToolbarAction = NoteFormat | "table";
+
+const TOOLBAR: { format: ToolbarAction; icon: typeof Bold; shortcut?: string }[] = [
     { format: "bold", icon: Bold, shortcut: "B" },
     { format: "italic", icon: Italic, shortcut: "I" },
     { format: "heading", icon: Heading },
@@ -74,6 +80,7 @@ const TOOLBAR: { format: NoteFormat; icon: typeof Bold; shortcut?: string }[] = 
     { format: "link", icon: Link, shortcut: "K" },
     { format: "quote", icon: Quote },
     { format: "code", icon: Code },
+    { format: "table", icon: Table },
 ];
 
 const SHORTCUTS: Record<string, NoteFormat> = { b: "bold", i: "italic", k: "link" };
@@ -139,10 +146,12 @@ export const NoteEditor = ({ value, onChange, maxLength, autoFocus = false }: No
         if (!insertAsTyping(textarea, value, edit.content)) onChange(edit.content);
     };
 
-    const format = (kind: NoteFormat) => {
+    const format = (kind: ToolbarAction) => {
         const textarea = textareaRef.current;
         if (!textarea) return;
-        apply(applyFormat(value, textarea.selectionStart, textarea.selectionEnd, kind));
+        apply(kind === "table"
+            ? insertTable(value, textarea.selectionStart, textarea.selectionEnd, t.column)
+            : applyFormat(value, textarea.selectionStart, textarea.selectionEnd, kind));
     };
 
     const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { applyFormat, continueList, plainFirstLine, toggleTaskAtLine, type Edit, type NoteFormat } from "./noteMarkdown";
+import { applyFormat, continueList, insertTable, plainFirstLine, toggleTaskAtLine, type Edit, type NoteFormat } from "./noteMarkdown";
 
 // "a[b]c" marks the selection with brackets and "a|c" a collapsed cursor,
 // so each case reads as before -> after.
@@ -88,6 +88,29 @@ describe("applyFormat: blocks", () => {
     it("leaves the next line alone when the selection ends at its start", () => {
         const content = "a\nb";
         expect(applyFormat(content, 0, 2, "quote").content).toBe("> a\nb");
+    });
+});
+
+describe("insertTable", () => {
+    const table = (marked: string) => {
+        const { content, selectionStart, selectionEnd } = parse(marked);
+        return show(insertTable(content, selectionStart, selectionEnd, "Col"));
+    };
+    const TABLE = "| [[Col 1]] | Col 2 |\n| --- | --- |\n|  |  |";
+
+    it("inserts a table selecting its first header cell", () => {
+        expect(table("|")).toBe(TABLE);
+    });
+
+    it("keeps blank lines around it so it parses as a table", () => {
+        expect(table("intro|")).toBe(`intro\n\n${TABLE}`);
+        expect(table("intro\n|")).toBe(`intro\n\n${TABLE}`);
+        expect(table("intro|\nnext")).toBe(`intro\n\n${TABLE}\n\nnext`);
+        expect(table("intro\n\n|\n\nnext")).toBe(`intro\n\n${TABLE}\n\nnext`);
+    });
+
+    it("keeps the selected text and goes after it", () => {
+        expect(table("[[keep]]")).toBe(`keep\n\n${TABLE}`);
     });
 });
 

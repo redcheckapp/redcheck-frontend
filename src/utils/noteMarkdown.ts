@@ -142,7 +142,27 @@ export const applyFormat = (content: string, selectionStart: number, selectionEn
     }
 };
 
-const LIST_ITEM = /^(\s*)([-*+] \[[ xX]\] |([-*+]) |(\d+)\. )(.*)$/;
+// Inserts a 2x2 table as its own block after the selection (the selected
+// text is kept), separated by blank lines so Markdown sees a table, with
+// the first header cell selected to type over. `header` is the localized
+// word for a column ("Column" -> "Column 1", "Column 2").
+export const insertTable = (content: string, selectionStart: number, selectionEnd: number, header: string): Edit => {
+    const at = Math.max(selectionStart, selectionEnd);
+    const before = content.slice(0, at);
+    const after = content.slice(at);
+    const lead = before === "" || before.endsWith("\n\n") ? "" : before.endsWith("\n") ? "\n" : "\n\n";
+    const trail = after === "" || after.startsWith("\n\n") ? "" : after.startsWith("\n") ? "\n" : "\n\n";
+    const first = `${header} 1`;
+    const table = `| ${first} | ${header} 2 |\n| --- | --- |\n|  |  |`;
+    const cell = at + lead.length + 2;
+    return {
+        content: before + lead + table + trail + after,
+        selectionStart: cell,
+        selectionEnd: cell + first.length,
+    };
+};
+
+const LIST_ITEM =/^(\s*)([-*+] \[[ xX]\] |([-*+]) |(\d+)\. )(.*)$/;
 
 // Enter inside a list item: starts the next item (numbers count up, new
 // checklist items are unticked), or ends the list on an empty item. null

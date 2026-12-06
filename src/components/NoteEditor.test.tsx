@@ -44,6 +44,18 @@ describe("NoteEditor", () => {
         expect(textarea.value).toBe("- [ ] gym\n- [ ] shop");
     });
 
+    it("inserts a table from the toolbar", () => {
+        const textarea = renderEditor("Plan");
+        select(textarea, 4);
+        fireEvent.click(screen.getByRole("button", { name: "Table" }));
+        expect(textarea.value).toBe("Plan\n\n| Column 1 | Column 2 |\n| --- | --- |\n|  |  |");
+    });
+
+    it("says discreetly that Markdown works", () => {
+        const textarea = renderEditor();
+        expect(textarea.placeholder).toMatch(/Markdown/);
+    });
+
     it("has the shortcuts in the buttons' titles", () => {
         renderEditor();
         expect(screen.getByRole("button", { name: "Bold" }).getAttribute("title")).toMatch(/B\)$/);
