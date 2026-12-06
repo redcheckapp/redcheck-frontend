@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { AlertCircle, BookOpen, History, Lock, Repeat } from "lucide-react";
+import { AlertCircle, Lock, Repeat } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 import { useCheckboxStyle } from "../context/CheckboxStyleContext";
 import { checkboxShapeClass } from "../utils/checkboxShapes";
@@ -19,13 +19,8 @@ import type { DayHistory, SnapshotTask } from "../types";
 
 const translations = {
     es: {
-        liveBanner: "Así acabó tu día",
-        reconstructedBanner: "Día reconstruido",
         readOnly: "Solo lectura",
-        reconstructedNote: "Lo hemos rehecho a partir de tus datos porque entonces todavía no se guardaba el historial, así que puede no coincidir exactamente con cómo acabó el día.",
         backToToday: "Volver a hoy",
-        summary: (completed: number, total: number) => `${completed} de ${total} completadas`,
-        summaryOverdue: (n: number) => `${n} fuera de plazo`,
         overdueTitle: "Fuera de plazo",
         emptyDay: "Este día no tenías tareas",
         noSnapshot: "No hay historial de este día",
@@ -43,13 +38,8 @@ const translations = {
         priorityHigh: "Alta",
     },
     en: {
-        liveBanner: "This is how your day ended",
-        reconstructedBanner: "Reconstructed day",
         readOnly: "Read only",
-        reconstructedNote: "We rebuilt it from your data because history wasn't being saved yet back then, so it may not match exactly how the day ended.",
         backToToday: "Back to today",
-        summary: (completed: number, total: number) => `${completed} of ${total} completed`,
-        summaryOverdue: (n: number) => `${n} overdue`,
         overdueTitle: "Overdue",
         emptyDay: "You had no tasks this day",
         noSnapshot: "There's no history for this day",
@@ -161,7 +151,6 @@ export const DayHistoryContent = ({ day, onBackToToday }: DayHistoryContentProps
 
     const subjects = visibleSubjects(day);
     const summary = summarize(subjects);
-    const reconstructed = day.source === "RECONSTRUCTED";
 
     const overdueBySubject = subjects
         .map(subject => ({ subject, tasks: subject.tasks.filter(task => task.status === "OVERDUE") }))
@@ -169,44 +158,25 @@ export const DayHistoryContent = ({ day, onBackToToday }: DayHistoryContentProps
 
     return (
         <div className="flex flex-col gap-6">
-            {/* What this page is, and the way back: one quiet line, no card. */}
-            <div role="note" className="flex flex-col gap-1">
-                <div className="flex items-center justify-between gap-3">
-                    <p className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400 min-w-0">
-                        {reconstructed
-                            ? <History size={13} className="shrink-0 text-amber-600 dark:text-amber-400" />
-                            : <BookOpen size={13} className="shrink-0" />}
-                        <span className={`truncate min-w-0 ${reconstructed ? "text-amber-700 dark:text-amber-400" : ""}`}>
-                            {reconstructed ? t.reconstructedBanner : t.liveBanner}
-                        </span>
-                        <span className="shrink-0 inline-flex items-center gap-1 opacity-80">
-                            · <Lock size={11} /> {t.readOnly}
-                        </span>
-                    </p>
-                    <button
-                        type="button"
-                        onClick={onBackToToday}
-                        className="shrink-0 -mr-2 px-2 py-1 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg active:scale-95 transition-all duration-200"
-                    >
-                        {t.backToToday}
-                    </button>
-                </div>
-                {reconstructed && (
-                    <p className="text-xs text-amber-700/80 dark:text-amber-400/70 leading-relaxed">{t.reconstructedNote}</p>
-                )}
+            {/* Only that it's read only, and the way back. Live and
+                reconstructed days look the same. */}
+            <div role="note" className="flex items-center justify-between gap-3">
+                <p className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+                    <Lock size={11} className="shrink-0" /> {t.readOnly}
+                </p>
+                <button
+                    type="button"
+                    onClick={onBackToToday}
+                    className="shrink-0 -mr-2 px-2 py-1 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg active:scale-95 transition-all duration-200"
+                >
+                    {t.backToToday}
+                </button>
             </div>
 
             {summary.total === 0 ? (
                 <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-10">{t.emptyDay}</p>
             ) : (
                 <>
-                    <p className="text-sm font-medium text-gray-600 dark:text-gray-300">
-                        {t.summary(summary.completed, summary.total)}
-                        {summary.overdue > 0 && (
-                            <span className="text-red-600 dark:text-red-400"> · {t.summaryOverdue(summary.overdue)}</span>
-                        )}
-                    </p>
-
                     {/* Same order as today's list: every subject first (its
                         completed and pending tasks), overdue last. */}
                     <div className="flex flex-col gap-8">
@@ -328,8 +298,7 @@ export const DayHistoryView = ({ date, firstDate, onBackToToday }: DayHistoryVie
             {current === null ? (
                 // Skeleton shaped like the list.
                 <div className="flex flex-col gap-4 animate-pulse" aria-busy="true">
-                    <div className="h-5 w-56 rounded bg-gray-100 dark:bg-gray-800" />
-                    <div className="h-4 w-40 rounded bg-gray-100 dark:bg-gray-800" />
+                    <div className="h-5 w-28 rounded bg-gray-100 dark:bg-gray-800" />
                     {[0, 1].map(i => (
                         <div key={i} className="flex flex-col gap-2 mt-2">
                             <div className="h-5 w-32 rounded bg-gray-100 dark:bg-gray-800" />

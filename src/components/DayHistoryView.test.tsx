@@ -48,13 +48,10 @@ describe("DayHistoryView", () => {
         vi.mocked(getDayHistory).mockReset();
     });
 
-    it("shows how the day ended: summary, subjects first, overdue last", async () => {
+    it("shows how the day ended: subjects first, overdue last", async () => {
         vi.mocked(getDayHistory).mockResolvedValue(makeDay());
         renderView();
-
-        expect(await screen.findByText("This is how your day ended")).toBeTruthy();
-        expect(screen.getByText("1 of 4 completed")).toBeTruthy();
-        expect(screen.getByText("· 2 overdue")).toBeTruthy();
+        await screen.findByText("Exercise sheet");
 
         const titles = screen.getAllByText(/Lab report|Essay draft|Exercise sheet|Read chapter 3/).map(el => el.textContent);
         expect(titles).toEqual(["Exercise sheet", "Read chapter 3", "Lab report", "Essay draft"]);
@@ -93,13 +90,23 @@ describe("DayHistoryView", () => {
         expect(onBack).toHaveBeenCalled();
     });
 
-    it("labels a reconstructed day and explains it", async () => {
+    it.each(["LIVE", "RECONSTRUCTED"] as const)("a %s day's banner says only Read only and Back to today", async source => {
+        vi.mocked(getDayHistory).mockResolvedValue(makeDay({ source }));
+        renderView();
+        await screen.findByText("Exercise sheet");
+
+        const banner = screen.getByRole("note");
+        expect(banner.textContent?.replace(/\s+/g, "")).toBe("ReadonlyBacktotoday");
+        for (const gone of [/how your day ended/, /Reconstructed day/, /rebuilt it from your data/, /completed$/, /\d+ overdue/]) {
+            expect(screen.queryByText(gone)).toBeNull();
+        }
+    });
+
+    it("keeps archived subjects in a reconstructed day", async () => {
         vi.mocked(getDayHistory).mockResolvedValue(makeDay({ source: "RECONSTRUCTED" }));
         renderView();
-        expect(await screen.findByText("Reconstructed day")).toBeTruthy();
-        expect(screen.getByText(/rebuilt it from your data/)).toBeTruthy();
         // A reconstructed day can't know old archive state, so it keeps them.
-        expect(screen.getByText("Archived task")).toBeTruthy();
+        expect(await screen.findByText("Archived task")).toBeTruthy();
     });
 
     it("shows the empty state for a day with no tasks", async () => {
