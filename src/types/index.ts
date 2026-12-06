@@ -279,6 +279,54 @@ export interface AiUsageStats {
     daily: AiUsageDay[]; // one entry per day, oldest first, zeros included
 }
 
+// --- Day history (/tasks/history): read-only snapshots of past days ---
+
+// LIVE = captured when the day ended; RECONSTRUCTED = rebuilt later from
+// data (days before the feature existed), an approximation.
+export type DayHistorySource = "LIVE" | "RECONSTRUCTED";
+
+// How the task stood when the day ended.
+export type SnapshotTaskStatus = "COMPLETED" | "PENDING" | "OVERDUE";
+
+export interface SnapshotTask {
+    id: number;
+    title: string;
+    description: string | null;
+    priority: TaskPriority;
+    deadline: string | null;
+    completedDate: string | null; // only set when completed that day
+    recurring: boolean;
+    status: SnapshotTaskStatus;
+}
+
+export interface SnapshotSubject {
+    id: number;
+    name: string;
+    archived: boolean;
+    tasks: SnapshotTask[];
+}
+
+export interface DayHistorySummary {
+    total: number;
+    completed: number;
+    pending: number;
+    overdue: number;
+}
+
+export interface DayHistory {
+    date: string; // "YYYY-MM-DD"
+    source: DayHistorySource;
+    capturedAt: string;
+    summary: DayHistorySummary;
+    subjects: SnapshotSubject[];
+}
+
+// Oldest and newest day with history; both null when there is none.
+export interface DayHistoryBounds {
+    firstDate: string | null;
+    lastDate: string | null;
+}
+
 // Free-text notes (/notes). The backend caps content at 5000 characters.
 export interface NoteRequest {
     content: string;
