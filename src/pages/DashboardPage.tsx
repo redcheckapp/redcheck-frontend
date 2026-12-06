@@ -2,7 +2,7 @@ import { Sidebar } from "../components/Sidebar";
 import { SubjectSection } from "../components/SubjectSection";
 import { OverdueSection } from "../components/OverdueSection";
 import { useState, useEffect, useId, useMemo, useRef, useCallback, Suspense, lazy } from "react";
-import { Check, Coffee, Plus, Focus, LayoutGrid, Menu, Calendar, ListChecks, BarChart3, Eye, X, Search, Sparkles, CheckSquare, Trash2, Settings, Moon, Sun, Languages, Archive, HelpCircle, ArrowUpDown, MessageSquarePlus, Clock3, Repeat, Pencil, RefreshCw } from "lucide-react";
+import { Check, Coffee, Plus, Focus, LayoutGrid, Menu, Calendar, ListChecks, BarChart3, Eye, X, Search, Sparkles, CheckSquare, Trash2, Settings, Moon, Sun, Languages, Archive, HelpCircle, ArrowUpDown, MessageSquarePlus, Clock3, Repeat, Pencil, RefreshCw, StickyNote } from "lucide-react";
 import { ArchivedSubjectsPopover } from "../components/ArchivedSubjectsPopover";
 import type { CommandAction } from "../components/CommandPalette";
 import { ProgressHeatmap } from "../components/ProgressHeatmap";
@@ -39,6 +39,7 @@ const OnboardingTour = lazy(() => import("../components/OnboardingTour").then(m 
 const FeedbackModal = lazy(() => import("../components/FeedbackModal").then(m => ({ default: m.FeedbackModal })));
 const ChangePasswordModal = lazy(() => import("../components/ChangePasswordModal").then(m => ({ default: m.ChangePasswordModal })));
 const EditAliasModal = lazy(() => import("../components/EditAliasModal").then(m => ({ default: m.EditAliasModal })));
+const NotesModal = lazy(() => import("../components/NotesModal").then(m => ({ default: m.NotesModal })));
 
 // Soonest deadline first — mirrors sortTasksByPriority's shape (copy, stable
 // for equal keys) but lives here rather than in priorityColors.ts since it
@@ -90,6 +91,7 @@ const translations = {
         btnSaveSubject: "Guardar asignatura",
         perfTitle: "Tu rendimiento",
         perfSubtitle: "Historial de constancia",
+        notes: "Notas",
         focusActiveTitle: "Modo Foco Activo",
         focusActiveDesc: "El calendario principal está oculto. Concéntrate en completar tus tareas de hoy para mantener tu racha de progreso en verde.",
         dismissFocusTip: "Cerrar aviso",
@@ -195,6 +197,7 @@ const translations = {
         btnSaveSubject: "Save subject",
         perfTitle: "Your performance",
         perfSubtitle: "Consistency history",
+        notes: "Notes",
         focusActiveTitle: "Focus Mode Active",
         focusActiveDesc: "The main calendar is hidden. Focus on completing your tasks today to keep your progress streak green.",
         dismissFocusTip: "Dismiss tip",
@@ -302,6 +305,8 @@ const DashboardPage = () => {
     const [showFeedbackModal, setShowFeedbackModal] = useState(false);
     const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
     const [showEditAliasModal, setShowEditAliasModal] = useState(false);
+    // Opened from the "Notes" button under the heatmap (Performance panel).
+    const [showNotesModal, setShowNotesModal] = useState(false);
 
     // Manifest shortcuts (public/manifest.json's "shortcuts" array) — long-
     // pressing the installed app's icon offers "Today"/"Calendar"/
@@ -1245,7 +1250,7 @@ const DashboardPage = () => {
             }
 
             if (e.key !== "Escape") return;
-            if (isSettingsOpen || isAiModalOpen || paletteOpen || showFeedbackModal || showChangePasswordModal || showEditAliasModal) return;
+            if (isSettingsOpen || isAiModalOpen || paletteOpen || showFeedbackModal || showChangePasswordModal || showEditAliasModal || showNotesModal) return;
 
             if (mobileSidebarOpen) {
                 setMobileSidebarOpen(false);
@@ -1279,6 +1284,7 @@ const DashboardPage = () => {
         showFeedbackModal,
         showChangePasswordModal,
         showEditAliasModal,
+        showNotesModal,
         mobileSidebarOpen,
         showTrash,
         showRoutines,
@@ -2142,6 +2148,18 @@ const DashboardPage = () => {
                                 
                                 <div className="flex-1">
                                     <ProgressHeatmap />
+
+                                    {/* Notes (2026-12-06, a user's suggestion): opens
+                                        NotesModal on top of everything, same in
+                                        desktop Focus Mode and the mobile
+                                        Performance tab. */}
+                                    <button
+                                        onClick={() => setShowNotesModal(true)}
+                                        className="mt-6 w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-gray-800/60 hover:bg-amber-50 dark:hover:bg-amber-900/20 hover:text-amber-700 dark:hover:text-amber-400 active:scale-95 transition-all duration-200"
+                                    >
+                                        <StickyNote size={16} />
+                                        {t.notes}
+                                    </button>
                                 </div>
 
                                 {/* Motivational block — desktop only (never shown on
@@ -2237,6 +2255,10 @@ const DashboardPage = () => {
 
                 <Suspense fallback={null}>
                     <ChangePasswordModal isOpen={showChangePasswordModal} onClose={() => setShowChangePasswordModal(false)} hasPassword={hasPassword} />
+                </Suspense>
+
+                <Suspense fallback={null}>
+                    <NotesModal isOpen={showNotesModal} onClose={() => setShowNotesModal(false)} />
                 </Suspense>
 
                 <Suspense fallback={null}>

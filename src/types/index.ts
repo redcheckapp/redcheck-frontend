@@ -278,3 +278,15 @@ export interface AiUsageStats {
     distinctUsers: number;
     daily: AiUsageDay[]; // one entry per day, oldest first, zeros included
 }
+
+// Free-text notes (/notes). The backend caps content at 5000 characters.
+export interface NoteRequest {
+    content: string;
+}
+
+export interface NoteResponse {
+    id: number;
+    content: string;
+    createdAt: string; // ISO local date-time
+    updatedAt: string;
+}
