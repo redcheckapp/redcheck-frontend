@@ -27,6 +27,7 @@ jobs:
           build-args: |
             VITE_API_URL=https://my.redcheckapp.com
             VITE_GOOGLE_CLIENT_ID=${{ secrets.GOOGLE_CLIENT_ID }}
+            VITE_MCP_URL=https://mcp.redcheckapp.com
 
   deploy:
     needs: build-and-push
