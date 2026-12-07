@@ -6,6 +6,7 @@ import { PageTransition } from "../components/PageTransition";
 import { AuthFloatingNav } from "../components/AuthFloatingNav";
 import { PasswordInput } from "../components/PasswordInput";
 import { useLanguage } from "../context/LanguageContext"; // <-- We import the language context
+import { registerErrorKind } from "../utils/registerErrors";
 
 // --- Translation dictionary for the Register page ---
 const translations = {
@@ -24,7 +25,11 @@ const translations = {
         loginLink: "Inicia sesión aquí",
         legal: "Aviso Legal",
         privacy: "Política de Privacidad",
-        errorMsg: "Ya existe una cuenta con este correo electrónico",
+        errorEmailTaken: "Ya existe una cuenta con este correo electrónico.",
+        errorUsernameTaken: "Este nombre de usuario ya está cogido. Prueba con otro.",
+        errorTaken: "Ya existe una cuenta con ese correo o nombre de usuario.",
+        errorUnavailable: "RedCheck no está disponible ahora mismo. Inténtalo de nuevo en un momento.",
+        errorUnknown: "No se pudo crear la cuenta. Inténtalo de nuevo.",
         tags: ["Agenda", "Inteligente", "Interactiva"],
         copyright: "© 2026 RedCheck. Desarrollado por Francisco Javier Molina Cuenca. Todos los derechos reservados."
     },
@@ -43,7 +48,11 @@ const translations = {
         loginLink: "Log in here",
         legal: "Legal Notice",
         privacy: "Privacy Policy",
-        errorMsg: "An account with this email already exists",
+        errorEmailTaken: "An account with this email already exists.",
+        errorUsernameTaken: "This username is taken. Try another one.",
+        errorTaken: "An account with this email or username already exists.",
+        errorUnavailable: "RedCheck isn't available right now. Try again in a moment.",
+        errorUnknown: "Couldn't create the account. Try again.",
         tags: ["AI-Powered", "Smart", "Planner"],
         copyright: "© 2026 RedCheck. Developed by Francisco Javier Molina Cuenca. All rights reserved."
     }
@@ -55,27 +64,46 @@ const RegisterPage = () => {
     const t = translations[language as keyof typeof translations];
 
     const [form, setForm] = useState({ username: "", email: "", password: "" });
-    const [error, setError] = useState<string | null>(null);
+    // A taken email/username shows under its own field; everything else in
+    // the general box. Kept as keys, not text, so a language switch
+    // re-translates a message already on screen.
+    const [fieldError, setFieldError] = useState<"email" | "username" | null>(null);
+    const [error, setError] = useState<"errorTaken" | "errorUnavailable" | "errorUnknown" | null>(null);
     const [loading, setLoading] = useState(false);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setForm({ ...form, [e.target.name]: e.target.value});
+        if (e.target.name === fieldError) setFieldError(null);
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault(); 
+        e.preventDefault();
         setError(null);
+        setFieldError(null);
         setLoading(true);
 
         try {
             await register(form);
             navigate("/login");
-        } catch {
-            setError(t.errorMsg);
+        } catch (err) {
+            const kind = registerErrorKind(err);
+            if (kind === "email-taken") setFieldError("email");
+            else if (kind === "username-taken") setFieldError("username");
+            else if (kind === "taken") setError("errorTaken");
+            else if (kind === "unavailable") setError("errorUnavailable");
+            else setError("errorUnknown");
         } finally {
             setLoading(false);
         }
     };
+
+    const inputClass = (invalid: boolean) =>
+        "w-full bg-gray-50 dark:bg-gray-800 border text-gray-800 dark:text-gray-100 rounded-xl px-4 py-3 text-sm focus:bg-white dark:focus:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-red-100 dark:focus:ring-red-900/30 focus:border-red-400 dark:focus:border-red-500 transition-all duration-300 "
+        + (invalid ? "border-red-400 dark:border-red-500" : "border-gray-200 dark:border-gray-700");
+
+    const fieldMessage = (id: string, text: string) => (
+        <p id={id} className="text-xs text-red-500 dark:text-red-400 font-medium">{text}</p>
+    );
 
     return (
         <PageTransition>
@@ -120,9 +148,12 @@ const RegisterPage = () => {
                             name="username"
                             value={form.username}
                             onChange={handleChange}
-                            className="w-full bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-100 rounded-xl px-4 py-3 text-sm focus:bg-white dark:focus:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-red-100 dark:focus:ring-red-900/30 focus:border-red-400 dark:focus:border-red-500 transition-all duration-300"
+                            aria-invalid={fieldError === "username" || undefined}
+                            aria-describedby={fieldError === "username" ? "register-username-error" : undefined}
+                            className={inputClass(fieldError === "username")}
                             required
                         />
+                        {fieldError === "username" && fieldMessage("register-username-error", t.errorUsernameTaken)}
                     </div>
 
                     <div className="flex flex-col gap-1.5">
@@ -135,9 +166,12 @@ const RegisterPage = () => {
                             name="email"
                             value={form.email}
                             onChange={handleChange}
-                            className="w-full bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-100 rounded-xl px-4 py-3 text-sm focus:bg-white dark:focus:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-red-100 dark:focus:ring-red-900/30 focus:border-red-400 dark:focus:border-red-500 transition-all duration-300"
+                            aria-invalid={fieldError === "email" || undefined}
+                            aria-describedby={fieldError === "email" ? "register-email-error" : undefined}
+                            className={inputClass(fieldError === "email")}
                             required
                         />
+                        {fieldError === "email" && fieldMessage("register-email-error", t.errorEmailTaken)}
                     </div>
 
                     <div className="flex flex-col gap-1.5">
@@ -171,7 +205,7 @@ const RegisterPage = () => {
                     </div>
 
                     {error && (
-                        <p className="text-red-500 dark:text-red-400 text-sm text-center bg-red-50 dark:bg-red-900/30 py-2 rounded-lg font-medium transition-colors duration-300">{error}</p>
+                        <p role="alert" className="text-red-500 dark:text-red-400 text-sm text-center bg-red-50 dark:bg-red-900/30 py-2 px-3 rounded-lg font-medium transition-colors duration-300">{t[error]}</p>
                     )}
 
                     <button
