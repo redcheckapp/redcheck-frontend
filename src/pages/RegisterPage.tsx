@@ -6,7 +6,7 @@ import { PageTransition } from "../components/PageTransition";
 import { AuthFloatingNav } from "../components/AuthFloatingNav";
 import { PasswordInput } from "../components/PasswordInput";
 import { useLanguage } from "../context/LanguageContext"; // <-- We import the language context
-import { registerErrorKind } from "../utils/registerErrors";
+import { REGISTER_RULES, registerErrorKind, registerFieldErrors, type RegisterField } from "../utils/registerErrors";
 
 // --- Translation dictionary for the Register page ---
 const translations = {
@@ -30,6 +30,11 @@ const translations = {
         errorTaken: "Ya existe una cuenta con ese correo o nombre de usuario.",
         errorUnavailable: "RedCheck no está disponible ahora mismo. Inténtalo de nuevo en un momento.",
         errorUnknown: "No se pudo crear la cuenta. Inténtalo de nuevo.",
+        hintUsername: "De 3 a 30 letras, números, puntos, guiones o guiones bajos.",
+        hintPassword: "Al menos 8 caracteres.",
+        invalidUsername: "Usa de 3 a 30 letras, números, puntos, guiones o guiones bajos.",
+        invalidEmail: "Introduce un correo electrónico válido.",
+        invalidPassword: "Usa entre 8 y 72 caracteres.",
         tags: ["Agenda", "Inteligente", "Interactiva"],
         copyright: "© 2026 RedCheck. Desarrollado por Francisco Javier Molina Cuenca. Todos los derechos reservados."
     },
@@ -53,9 +58,25 @@ const translations = {
         errorTaken: "An account with this email or username already exists.",
         errorUnavailable: "RedCheck isn't available right now. Try again in a moment.",
         errorUnknown: "Couldn't create the account. Try again.",
+        hintUsername: "3 to 30 letters, numbers, dots, dashes or underscores.",
+        hintPassword: "At least 8 characters.",
+        invalidUsername: "Use 3 to 30 letters, numbers, dots, dashes or underscores.",
+        invalidEmail: "Enter a valid email address.",
+        invalidPassword: "Use 8 to 72 characters.",
         tags: ["AI-Powered", "Smart", "Planner"],
         copyright: "© 2026 RedCheck. Developed by Francisco Javier Molina Cuenca. All rights reserved."
     }
+};
+
+type FieldMessageKey =
+    "errorEmailTaken" | "errorUsernameTaken" | "invalidUsername" | "invalidEmail" | "invalidPassword";
+
+// Our own message per invalid field (spec: specs/register-field-errors.md),
+// not the backend's English text.
+const INVALID_MESSAGE: Record<RegisterField, FieldMessageKey> = {
+    username: "invalidUsername",
+    email: "invalidEmail",
+    password: "invalidPassword",
 };
 
 const RegisterPage = () => {
@@ -64,22 +85,29 @@ const RegisterPage = () => {
     const t = translations[language as keyof typeof translations];
 
     const [form, setForm] = useState({ username: "", email: "", password: "" });
-    // A taken email/username shows under its own field; everything else in
-    // the general box. Kept as keys, not text, so a language switch
-    // re-translates a message already on screen.
-    const [fieldError, setFieldError] = useState<"email" | "username" | null>(null);
+    // A taken or invalid field shows under itself (several at once for a
+    // validation 400); everything else in the general box. Kept as keys, not
+    // text, so a language switch re-translates a message already on screen.
+    const [fieldErrors, setFieldErrors] = useState<Partial<Record<RegisterField, FieldMessageKey>>>({});
     const [error, setError] = useState<"errorTaken" | "errorUnavailable" | "errorUnknown" | null>(null);
     const [loading, setLoading] = useState(false);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setForm({ ...form, [e.target.name]: e.target.value});
-        if (e.target.name === fieldError) setFieldError(null);
+        const name = e.target.name as RegisterField;
+        setForm({ ...form, [name]: e.target.value});
+        if (fieldErrors[name]) {
+            setFieldErrors((current) => {
+                const next = { ...current };
+                delete next[name];
+                return next;
+            });
+        }
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError(null);
-        setFieldError(null);
+        setFieldErrors({});
         setLoading(true);
 
         try {
@@ -87,8 +115,15 @@ const RegisterPage = () => {
             navigate("/login");
         } catch (err) {
             const kind = registerErrorKind(err);
-            if (kind === "email-taken") setFieldError("email");
-            else if (kind === "username-taken") setFieldError("username");
+            if (kind === "email-taken") setFieldErrors({ email: "errorEmailTaken" });
+            else if (kind === "username-taken") setFieldErrors({ username: "errorUsernameTaken" });
+            else if (kind === "invalid") {
+                const invalid: Partial<Record<RegisterField, FieldMessageKey>> = {};
+                for (const field of registerFieldErrors(err)) invalid[field] = INVALID_MESSAGE[field];
+                // A 400 naming only fields this form doesn't have: say something.
+                if (Object.keys(invalid).length === 0) setError("errorUnknown");
+                else setFieldErrors(invalid);
+            }
             else if (kind === "taken") setError("errorTaken");
             else if (kind === "unavailable") setError("errorUnavailable");
             else setError("errorUnknown");
@@ -97,13 +132,27 @@ const RegisterPage = () => {
         }
     };
 
-    const inputClass = (invalid: boolean) =>
-        "w-full bg-gray-50 dark:bg-gray-800 border text-gray-800 dark:text-gray-100 rounded-xl px-4 py-3 text-sm focus:bg-white dark:focus:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-red-100 dark:focus:ring-red-900/30 focus:border-red-400 dark:focus:border-red-500 transition-all duration-300 "
+    // padding: the password field leaves room on the right for its eye button.
+    const inputClass = (invalid: boolean, padding = "px-4") =>
+        `w-full bg-gray-50 dark:bg-gray-800 border text-gray-800 dark:text-gray-100 rounded-xl ${padding} py-3 text-sm focus:bg-white dark:focus:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-red-100 dark:focus:ring-red-900/30 focus:border-red-400 dark:focus:border-red-500 transition-all duration-300 `
         + (invalid ? "border-red-400 dark:border-red-500" : "border-gray-200 dark:border-gray-700");
 
     const fieldMessage = (id: string, text: string) => (
         <p id={id} className="text-xs text-red-500 dark:text-red-400 font-medium">{text}</p>
     );
+
+    const fieldHint = (id: string, text: string) => (
+        <p id={id} className="text-xs text-gray-400 dark:text-gray-500">{text}</p>
+    );
+
+    // aria-invalid / aria-describedby for a field: its error if it has one,
+    // else its hint (if any).
+    const fieldAria = (field: RegisterField, hasHint: boolean) => ({
+        "aria-invalid": fieldErrors[field] ? true : undefined,
+        "aria-describedby": fieldErrors[field]
+            ? `register-${field}-error`
+            : hasHint ? `register-${field}-hint` : undefined,
+    });
 
     return (
         <PageTransition>
@@ -148,12 +197,17 @@ const RegisterPage = () => {
                             name="username"
                             value={form.username}
                             onChange={handleChange}
-                            aria-invalid={fieldError === "username" || undefined}
-                            aria-describedby={fieldError === "username" ? "register-username-error" : undefined}
-                            className={inputClass(fieldError === "username")}
+                            minLength={REGISTER_RULES.usernameMinLength}
+                            maxLength={REGISTER_RULES.usernameMaxLength}
+                            pattern={REGISTER_RULES.usernamePattern}
+                            title={t.hintUsername}
+                            {...fieldAria("username", true)}
+                            className={inputClass(!!fieldErrors.username)}
                             required
                         />
-                        {fieldError === "username" && fieldMessage("register-username-error", t.errorUsernameTaken)}
+                        {fieldErrors.username
+                            ? fieldMessage("register-username-error", t[fieldErrors.username])
+                            : fieldHint("register-username-hint", t.hintUsername)}
                     </div>
 
                     <div className="flex flex-col gap-1.5">
@@ -166,12 +220,12 @@ const RegisterPage = () => {
                             name="email"
                             value={form.email}
                             onChange={handleChange}
-                            aria-invalid={fieldError === "email" || undefined}
-                            aria-describedby={fieldError === "email" ? "register-email-error" : undefined}
-                            className={inputClass(fieldError === "email")}
+                            maxLength={REGISTER_RULES.emailMaxLength}
+                            {...fieldAria("email", false)}
+                            className={inputClass(!!fieldErrors.email)}
                             required
                         />
-                        {fieldError === "email" && fieldMessage("register-email-error", t.errorEmailTaken)}
+                        {fieldErrors.email && fieldMessage("register-email-error", t[fieldErrors.email])}
                     </div>
 
                     <div className="flex flex-col gap-1.5">
@@ -183,8 +237,17 @@ const RegisterPage = () => {
                             name="password"
                             value={form.password}
                             onChange={handleChange}
+                            minLength={REGISTER_RULES.passwordMinLength}
+                            maxLength={REGISTER_RULES.passwordMaxLength}
+                            {...fieldAria("password", true)}
+                            className={fieldErrors.password
+                                ? inputClass(true, "pl-4 pr-11")
+                                : undefined}
                             required
                         />
+                        {fieldErrors.password
+                            ? fieldMessage("register-password-error", t[fieldErrors.password])
+                            : fieldHint("register-password-hint", t.hintPassword)}
                     </div>
 
                     {/* --- LEGAL ACCEPTANCE CHECKBOX --- */}

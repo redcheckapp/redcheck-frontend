@@ -95,6 +95,68 @@ describe("RegisterPage errors", () => {
         expect(screen.getByLabelText("Username").getAttribute("aria-invalid")).toBeNull();
     });
 
+    it("shows our message under every field a validation 400 lists", async () => {
+        vi.mocked(register).mockRejectedValue(httpError(400, {
+            detail: "Request validation failed",
+            fieldErrors: [
+                { field: "username", message: "Username must be 3 to 30 characters long" },
+                { field: "password", message: "Password must be 8 to 72 characters long" },
+            ],
+        }));
+        renderRegisterPage();
+        await fillAndSubmit();
+
+        expect(await screen.findByText("Use 3 to 30 letters, numbers, dots, dashes or underscores.")).toBeTruthy();
+        expect(screen.getByText("Use 8 to 72 characters.")).toBeTruthy();
+        expect(screen.queryByText("Username must be 3 to 30 characters long")).toBeNull();
+        expect(screen.getByLabelText("Username").getAttribute("aria-invalid")).toBe("true");
+        expect(screen.getByLabelText("Password").getAttribute("aria-invalid")).toBe("true");
+        expect(screen.getByLabelText("Password").getAttribute("aria-describedby")).toBe("register-password-error");
+        expect(screen.getByLabelText("Email address").getAttribute("aria-invalid")).toBeNull();
+        expect(screen.queryByRole("alert")).toBeNull();
+    });
+
+    it("clears only the password error when the password is edited", async () => {
+        vi.mocked(register).mockRejectedValue(httpError(400, {
+            fieldErrors: [{ field: "username" }, { field: "password" }],
+        }));
+        renderRegisterPage();
+        const user = await fillAndSubmit();
+
+        await screen.findByText("Use 8 to 72 characters.");
+        await user.type(screen.getByLabelText("Password"), "x");
+        expect(screen.queryByText("Use 8 to 72 characters.")).toBeNull();
+        expect(screen.getByLabelText("Password").getAttribute("aria-invalid")).toBeNull();
+        expect(screen.getByText("Use 3 to 30 letters, numbers, dots, dashes or underscores.")).toBeTruthy();
+        expect(screen.getByLabelText("Username").getAttribute("aria-invalid")).toBe("true");
+    });
+
+    it("puts the backend's rules on the inputs", () => {
+        renderRegisterPage();
+        const username = screen.getByLabelText("Username");
+        expect(username.getAttribute("minlength")).toBe("3");
+        expect(username.getAttribute("maxlength")).toBe("30");
+        expect(username.getAttribute("pattern")).toBe("[A-Za-z0-9._\\-]+");
+        expect(screen.getByLabelText("Email address").getAttribute("maxlength")).toBe("254");
+        const password = screen.getByLabelText("Password");
+        expect(password.getAttribute("minlength")).toBe("8");
+        expect(password.getAttribute("maxlength")).toBe("72");
+    });
+
+    it("shows the hints, and an error replaces its field's hint", async () => {
+        vi.mocked(register).mockRejectedValue(httpError(400, { fieldErrors: [{ field: "password" }] }));
+        renderRegisterPage();
+
+        expect(screen.getByText("3 to 30 letters, numbers, dots, dashes or underscores.")).toBeTruthy();
+        expect(screen.getByText("At least 8 characters.")).toBeTruthy();
+        expect(screen.getByLabelText("Password").getAttribute("aria-describedby")).toBe("register-password-hint");
+
+        await fillAndSubmit();
+        await screen.findByText("Use 8 to 72 characters.");
+        expect(screen.queryByText("At least 8 characters.")).toBeNull();
+        expect(screen.getByText("3 to 30 letters, numbers, dots, dashes or underscores.")).toBeTruthy();
+    });
+
     it("still goes to the login page on success", async () => {
         vi.mocked(register).mockResolvedValue();
         renderRegisterPage();
