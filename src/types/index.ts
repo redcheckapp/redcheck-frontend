@@ -338,3 +338,13 @@ export interface NoteResponse {
     createdAt: string; // ISO local date-time
     updatedAt: string;
 }
+
+// An app (Claude, ChatGPT...) connected through redcheck-mcp. The token itself
+// is never sent back; only the MCP server ever sees it.
+export interface McpTokenResponse {
+    id: number;
+    name: string;
+    createdAt: string; // ISO local date-time
+    lastUsedAt: string | null; // null = never used
+    expiresAt: string;
+}
