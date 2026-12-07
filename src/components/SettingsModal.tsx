@@ -9,6 +9,7 @@ import { CHECKBOX_ICON_COMPONENTS } from "../utils/checkboxIcons";
 import { ModalOverlay } from "./ModalOverlay";
 import { FontSizeSlider } from "./FontSizeSlider";
 import { ToggleSwitch } from "./ToggleSwitch";
+import { ConnectedAppsSection } from "./ConnectedAppsSection";
 import { triggerHapticFeedback } from "../utils/feedback";
 import { useSwipeToDismiss } from "../hooks/useSwipeToDismiss";
 
@@ -568,6 +569,12 @@ export const SettingsModal = ({ isOpen, onClose, handleDeleteAccount, userEmail,
                             />
                         </div>
                     </div>
+
+                    {/* Section 3b: Connected apps — agents (Claude,
+                        ChatGPT...) connected through redcheck-mcp, each
+                        revocable. Self-contained: loads its own data when
+                        this modal opens. */}
+                    <ConnectedAppsSection />
 
                     {/* Section 4: Support — a single discreet row, not a
                         prominent CTA, opening FeedbackModal (DashboardPage
