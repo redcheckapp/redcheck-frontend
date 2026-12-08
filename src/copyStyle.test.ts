@@ -4,11 +4,14 @@ import ts from "typescript";
 // Copy style (spec: specs/copy-purge.md). Every user-facing string in src/:
 //  1. no long dashes (— or –),
 //  2. straight double quotes, never « or »,
+//     and no → for menu paths (write "Open X and go to Y"); a key hint
+//     like "(→)" is fine,
 //  3. translations, Connect AI steps and JSX text at most MAX_LENGTH chars.
 // Comments aren't string literals, so they never trip this.
 
 const MAX_LENGTH = 160;
-const FORBIDDEN = /[—–«»]/;
+const FORBIDDEN = /[—–«»→]/;
+const KEY_HINT = /\([←→]\)/g;
 
 // Objects whose string values are copy, checked for length at any depth.
 const COPY_OBJECTS = new Set(["translations", "STEPS"]);
@@ -62,7 +65,7 @@ export const checkSource = (file: string, source: string): CopyIssue[] => {
         }
 
         if (text) {
-            if (FORBIDDEN.test(text)) report(node, "dash-or-quote", text);
+            if (FORBIDDEN.test(text.replace(KEY_HINT, ""))) report(node, "dash-or-quote", text);
             if (checkLength && isCopy && text.length > MAX_LENGTH) report(node, "too-long", text);
         }
         ts.forEachChild(node, visit);
@@ -91,11 +94,11 @@ describe("copy style", () => {
         const long = "a".repeat(MAX_LENGTH + 1);
         const source = [
             `const translations = { es: { a: "uno — dos", b: "di «hola»", c: "${long}" } };`,
-            `const other = { d: "${long}" };`,
+            `const other = { d: "${long}", e: "Settings → Apps", f: "Next (→)" };`,
             "// a comment — with a dash is fine",
         ].join("\n");
         const issues = checkSource("./x.ts", source);
-        expect(issues.map((issue) => issue.rule)).toEqual(["dash-or-quote", "dash-or-quote", "too-long"]);
+        expect(issues.map((issue) => issue.rule)).toEqual(["dash-or-quote", "dash-or-quote", "too-long", "dash-or-quote"]);
     });
 
     it("exempts the legal pages from the length rule only", () => {
