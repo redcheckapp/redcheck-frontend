@@ -13,6 +13,9 @@ interface ModalOverlayProps {
     // tapped, and a sheet anchored under a keyboard reads worse than a
     // dialog that just stays where it was).
     position?: "bottom" | "center";
+    // Close when the dim backdrop itself (not the dialog) is clicked.
+    // Opt-in: forms elsewhere would lose typed input on a stray click.
+    closeOnBackdropClick?: boolean;
     children: (isVisible: boolean) => ReactNode;
 }
 
@@ -56,11 +59,13 @@ const unlockBodyScroll = () => {
 // matching look (rounded-t-* only + slide-up-from-bottom below `sm:`,
 // fully rounded + fade/scale from `sm:` up) — see any modal built on this
 // for the exact class shape to copy for a new one.
-export const ModalOverlay = ({ isOpen, onClose, backdropClassName = "bg-black/40", position = "bottom", children }: ModalOverlayProps) => {
+export const ModalOverlay = ({ isOpen, onClose, backdropClassName = "bg-black/40", position = "bottom", closeOnBackdropClick = false, children }: ModalOverlayProps) => {
     const [shouldRender, setShouldRender] = useState(isOpen);
     const [isVisible, setIsVisible] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
     const triggerElementRef = useRef<HTMLElement | null>(null);
+    // Whether the current press started on the backdrop itself.
+    const backdropPressRef = useRef(false);
 
     // Locks the page behind the modal from scrolling/bouncing at all while
     // it's open — belt-and-suspenders alongside index.css's global
@@ -153,6 +158,14 @@ export const ModalOverlay = ({ isOpen, onClose, backdropClassName = "bg-black/40
         <div
             ref={containerRef}
             tabIndex={-1}
+            data-testid="modal-backdrop"
+            // Only a press that starts and ends on the backdrop closes it:
+            // selecting text in the dialog and releasing outside must not.
+            onMouseDown={closeOnBackdropClick ? (e) => { backdropPressRef.current = e.target === e.currentTarget; } : undefined}
+            onClick={closeOnBackdropClick && onClose ? (e) => {
+                if (backdropPressRef.current && e.target === e.currentTarget) onClose();
+                backdropPressRef.current = false;
+            } : undefined}
             className={`fixed inset-0 z-[100] flex justify-center backdrop-blur-sm transition-opacity duration-200 outline-none ${
                 position === "center" ? "items-center p-4" : "items-end sm:items-center p-0 sm:p-4"
             } ${backdropClassName} ${

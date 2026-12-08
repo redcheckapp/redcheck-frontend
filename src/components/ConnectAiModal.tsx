@@ -5,50 +5,56 @@ import { ModalOverlay } from "./ModalOverlay";
 import { useLanguage } from "../context/LanguageContext";
 import { connectorUrl } from "../utils/mcpUrl";
 
-// Step texts for each assistant. They mirror redcheck-landing's /connect
-// page and must be checked against each product whenever its menus change.
-// "{url}" is replaced by the connector URL.
+// Step texts for each assistant (specs/connect-ai-polish.md). Every assistant
+// has the same four steps: open, add, sign in, use. The URL is never repeated
+// inside a step, it's in the box above. Menu names stay in English, quoted,
+// since that's how many users see those products. They mirror
+// redcheck-landing's /connect page and must be checked against each product
+// whenever its menus change.
+const SIGN_IN = {
+    es: "Inicia sesión con tu cuenta de RedCheck y permite el acceso.",
+    en: "Sign in with your RedCheck account and allow access.",
+};
+
 const STEPS = {
     es: {
         claude: [
-            "Ajustes (Settings) → Connectors → «Add custom connector».",
-            "Name: RedCheck. URL: {url}",
-            "Pulsa Connect, inicia sesión con tu cuenta de RedCheck y permite el acceso.",
-            "En un chat, activa RedCheck desde el menú de herramientas.",
+            "Abre «Settings» → «Connectors».",
+            "Pulsa «Add custom connector», llámalo RedCheck y pega la URL de arriba.",
+            SIGN_IN.es,
+            "En un chat, activa RedCheck en el menú de herramientas y pídele lo que necesites.",
         ],
         chatgpt: [
-            "Ajustes (Settings) → Apps & Connectors → Advanced settings → activa Developer mode.",
-            "Crea un conector. Name: RedCheck. URL: {url}. Authentication: OAuth.",
-            "Inicia sesión con tu cuenta de RedCheck y permite el acceso.",
-            "En un chat, elige RedCheck en el menú +.",
+            "Abre «Settings» → «Apps & Connectors» → «Advanced settings» y activa «Developer mode».",
+            "Pulsa «Create», llámalo RedCheck, pega la URL de arriba y elige OAuth.",
+            SIGN_IN.es,
+            "En un chat, elige RedCheck en el menú + y pídele lo que necesites.",
         ],
         gemini: [
-            "Abre el menú lateral (el icono de dos líneas, arriba a la izquierda) → Customise → Connectors.",
-            "Junto a la barra de búsqueda de conectores, pulsa «+ Custom».",
-            "En «Connect to an MCP server», pega {url} en «MCP server URL».",
-            "Inicia sesión con tu cuenta de RedCheck y permite el acceso.",
-            "Pregúntale algo, por ejemplo: «¿Qué tengo pendiente hoy en RedCheck?».",
+            "Abre el menú lateral (☰) → «Customise» → «Connectors».",
+            "Pulsa «+ Custom» y pega la URL de arriba en «MCP server URL».",
+            SIGN_IN.es,
+            "En un chat, pídele lo que necesites, por ejemplo «¿Qué tengo pendiente hoy?».",
         ],
     },
     en: {
         claude: [
-            "Settings → Connectors → \"Add custom connector\".",
-            "Name: RedCheck. URL: {url}",
-            "Press Connect, sign in with your RedCheck account and allow access.",
-            "In a chat, turn RedCheck on from the tools menu.",
+            "Open «Settings» → «Connectors».",
+            "Press «Add custom connector», name it RedCheck and paste the URL above.",
+            SIGN_IN.en,
+            "In a chat, turn RedCheck on from the tools menu and ask what you need.",
         ],
         chatgpt: [
-            "Settings → Apps & Connectors → Advanced settings → turn on Developer mode.",
-            "Create a connector. Name: RedCheck. URL: {url}. Authentication: OAuth.",
-            "Sign in with your RedCheck account and allow access.",
-            "In a chat, choose RedCheck from the + menu.",
+            "Open «Settings» → «Apps & Connectors» → «Advanced settings» and turn on «Developer mode».",
+            "Press «Create», name it RedCheck, paste the URL above and choose OAuth.",
+            SIGN_IN.en,
+            "In a chat, pick RedCheck from the + menu and ask what you need.",
         ],
         gemini: [
-            "Open the side menu (the two-line icon, top left) → Customise → Connectors.",
-            "Next to the connectors search bar, press \"+ Custom\".",
-            "In \"Connect to an MCP server\", paste {url} into \"MCP server URL\".",
-            "Sign in with your RedCheck account and allow access.",
-            "Ask it something, e.g. \"What do I have pending today in RedCheck?\"",
+            "Open the side menu (☰) → «Customise» → «Connectors».",
+            "Press «+ Custom» and paste the URL above into «MCP server URL».",
+            SIGN_IN.en,
+            "In a chat, ask what you need, e.g. «What's pending today?».",
         ],
     },
 };
@@ -113,12 +119,10 @@ export const ConnectAiModal = ({
     const lang = language === "es" ? "es" : "en";
     const t = translations[lang];
     const url = connectorUrl(mcpUrl) ?? "";
+    const cliCommand = `gemini mcp add --transport http redcheck ${url}`;
 
     const [activeTab, setActiveTab] = useState<TabId>("claude");
     const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({});
-
-    const steps = STEPS[lang][activeTab].map((step) => step.replace("{url}", url));
-    const cliCommand = `gemini mcp add --transport http redcheck ${url}`;
 
     const copy = async (text: string) => {
         try {
@@ -153,13 +157,15 @@ export const ConnectAiModal = ({
         "shrink-0 p-2 rounded-lg text-gray-500 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors";
 
     return (
-        <ModalOverlay isOpen={isOpen} onClose={onClose}>
+        <ModalOverlay isOpen={isOpen} onClose={onClose} closeOnBackdropClick>
             {(isVisible) => (
                 <div
                     role="dialog"
                     aria-modal="true"
                     aria-label={t.title}
-                    className={`bg-white dark:bg-gray-900 rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto flex flex-col border border-transparent dark:border-gray-800 pb-[env(safe-area-inset-bottom)] sm:pb-0 transition-all duration-200 ${isVisible ? "opacity-100 translate-y-0 sm:scale-100" : "opacity-0 translate-y-full sm:translate-y-0 sm:scale-95"}`}
+                    // color-scheme: a vertical scrollbar on a short screen
+                    // follows the theme instead of staying light.
+                    className={`bg-white dark:bg-gray-900 dark:[color-scheme:dark] rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col border border-transparent dark:border-gray-800 pb-[env(safe-area-inset-bottom)] sm:pb-0 transition-all duration-200 ${isVisible ? "opacity-100 translate-y-0 sm:scale-100" : "opacity-0 translate-y-full sm:translate-y-0 sm:scale-95"}`}
                 >
                     <div className="flex items-start gap-3 px-5 pt-5">
                         <div className="shrink-0 w-9 h-9 rounded-xl flex items-center justify-center bg-red-50 dark:bg-red-900/30 text-[#cc2229] dark:text-red-400">
@@ -231,38 +237,51 @@ export const ConnectAiModal = ({
                             })}
                         </div>
 
-                        <div
-                            role="tabpanel"
-                            id={`connect-ai-panel-${activeTab}`}
-                            aria-labelledby={`connect-ai-tab-${activeTab}`}
-                            className="pt-4"
-                        >
-                            <ol className="list-decimal pl-5 flex flex-col gap-2 text-sm text-gray-600 dark:text-gray-300 leading-relaxed marker:text-gray-400">
-                                {steps.map((step, index) => (
-                                    <li key={index} className="pl-1 break-words">{step}</li>
-                                ))}
-                            </ol>
+                        {/* Every panel sits in the same grid cell, the hidden ones
+                            invisible, so the area is as tall as the tallest panel
+                            and the modal never resizes when switching tabs. */}
+                        <div className="grid pt-4">
+                            {TABS.map((tab) => {
+                                const selected = tab.id === activeTab;
+                                return (
+                                    <div
+                                        key={tab.id}
+                                        role="tabpanel"
+                                        id={`connect-ai-panel-${tab.id}`}
+                                        aria-labelledby={`connect-ai-tab-${tab.id}`}
+                                        aria-hidden={!selected}
+                                        className={`[grid-area:1/1] ${selected ? "" : "invisible"}`}
+                                    >
+                                        <ol className="list-decimal pl-5 flex flex-col gap-2 text-sm text-gray-600 dark:text-gray-300 leading-relaxed marker:text-gray-400">
+                                            {STEPS[lang][tab.id].map((step, index) => (
+                                                <li key={index} className="pl-1 break-words">{step}</li>
+                                            ))}
+                                        </ol>
 
-                            {activeTab === "gemini" && (
-                                <div className="mt-4 p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/50">
-                                    <p className="text-xs font-semibold text-gray-600 dark:text-gray-300">{t.cliTitle}</p>
-                                    <div className="flex items-center gap-2 mt-2">
-                                        <code className="flex-1 min-w-0 overflow-x-auto whitespace-nowrap px-2 py-1.5 rounded-lg bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-xs text-gray-700 dark:text-gray-200">
-                                            {cliCommand}
-                                        </code>
-                                        <button
-                                            type="button"
-                                            onClick={() => void copy(cliCommand)}
-                                            aria-label={t.copyCommand}
-                                            title={t.copyCommand}
-                                            className={copyButtonClass}
-                                        >
-                                            <Copy size={14} />
-                                        </button>
+                                        {tab.id === "gemini" && (
+                                            <div className="mt-4 p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/50">
+                                                <p className="text-xs font-semibold text-gray-600 dark:text-gray-300">{t.cliTitle}</p>
+                                                <div className="flex items-start gap-2 mt-2">
+                                                    <code className="flex-1 min-w-0 whitespace-normal break-all px-2 py-1.5 rounded-lg bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-xs text-gray-700 dark:text-gray-200">
+                                                        {cliCommand}
+                                                    </code>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => void copy(cliCommand)}
+                                                        aria-label={t.copyCommand}
+                                                        title={t.copyCommand}
+                                                        tabIndex={selected ? 0 : -1}
+                                                        className={copyButtonClass}
+                                                    >
+                                                        <Copy size={14} />
+                                                    </button>
+                                                </div>
+                                                <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">{t.cliAuth}</p>
+                                            </div>
+                                        )}
                                     </div>
-                                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">{t.cliAuth}</p>
-                                </div>
-                            )}
+                                );
+                            })}
                         </div>
 
                         <p className="text-xs text-gray-500 dark:text-gray-400 mt-4">{t.planNote}</p>
