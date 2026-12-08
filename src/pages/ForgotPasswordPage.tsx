@@ -16,7 +16,7 @@ const translations = {
         loading: "Enviando...",
         backToLogin: "Volver a iniciar sesión",
         sentTitle: "Revisa tu correo",
-        sentBody: "Si existe una cuenta con ese correo, te hemos enviado un enlace para restablecer tu contraseña. Caduca en 30 minutos.",
+        sentBody: "Si hay una cuenta con ese correo, te hemos enviado un enlace. Caduca en 30 minutos.",
         errGeneric: "No se pudo procesar la solicitud. Inténtalo de nuevo."
     },
     en: {
@@ -27,7 +27,7 @@ const translations = {
         loading: "Sending...",
         backToLogin: "Back to sign in",
         sentTitle: "Check your email",
-        sentBody: "If an account exists for that email, we've sent a link to reset your password. It expires in 30 minutes.",
+        sentBody: "If there's an account with that email, we've sent you a link. It expires in 30 minutes.",
         errGeneric: "Couldn't process your request. Please try again."
     }
 };

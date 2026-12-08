@@ -217,7 +217,7 @@ export const OverdueTaskRow = memo(({
                         task.completed ? "line-through text-gray-500 dark:text-gray-600" : "text-red-900 dark:text-red-200"
                     }`}>
                         {task.title}
-                        {task.description && <span className={`ml-2 font-normal transition-colors duration-300 ${task.completed ? "text-gray-300 dark:text-gray-600" : "text-red-700 dark:text-red-300"}`}>— {task.description}</span>}
+                        {task.description && <span className={`ml-2 font-normal transition-colors duration-300 ${task.completed ? "text-gray-300 dark:text-gray-600" : "text-red-700 dark:text-red-300"}`}>· {task.description}</span>}
                     </p>
                     <p className={`text-xs mt-0.5 font-medium transition-all ${
                         task.completed ? "text-gray-500 dark:text-gray-600" : "text-red-500 dark:text-red-400"

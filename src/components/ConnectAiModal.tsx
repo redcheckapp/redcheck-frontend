@@ -19,42 +19,42 @@ const SIGN_IN = {
 const STEPS = {
     es: {
         claude: [
-            "Abre «Settings» → «Connectors».",
-            "Pulsa «Add custom connector», llámalo RedCheck y pega la URL de arriba.",
+            'Abre "Settings" → "Connectors".',
+            'Pulsa "Add custom connector", llámalo RedCheck y pega la URL de arriba.',
             SIGN_IN.es,
             "En un chat, activa RedCheck en el menú de herramientas y pídele lo que necesites.",
         ],
         chatgpt: [
-            "Abre «Settings» → «Apps & Connectors» → «Advanced settings» y activa «Developer mode».",
-            "Pulsa «Create», llámalo RedCheck, pega la URL de arriba y elige OAuth.",
+            'Abre "Settings" → "Apps & Connectors" → "Advanced settings" y activa "Developer mode".',
+            'Pulsa "Create", llámalo RedCheck, pega la URL de arriba y elige OAuth.',
             SIGN_IN.es,
             "En un chat, elige RedCheck en el menú + y pídele lo que necesites.",
         ],
         gemini: [
-            "Abre el menú lateral (☰) → «Customise» → «Connectors».",
-            "Pulsa «+ Custom» y pega la URL de arriba en «MCP server URL».",
+            'Abre el menú lateral (☰) → "Customise" → "Connectors".',
+            'Pulsa "+ Custom" y pega la URL de arriba en "MCP server URL".',
             SIGN_IN.es,
-            "En un chat, pídele lo que necesites, por ejemplo «¿Qué tengo pendiente hoy?».",
+            'En un chat, pídele lo que necesites, por ejemplo "¿Qué tengo pendiente hoy?".',
         ],
     },
     en: {
         claude: [
-            "Open «Settings» → «Connectors».",
-            "Press «Add custom connector», name it RedCheck and paste the URL above.",
+            'Open "Settings" → "Connectors".',
+            'Press "Add custom connector", name it RedCheck and paste the URL above.',
             SIGN_IN.en,
             "In a chat, turn RedCheck on from the tools menu and ask what you need.",
         ],
         chatgpt: [
-            "Open «Settings» → «Apps & Connectors» → «Advanced settings» and turn on «Developer mode».",
-            "Press «Create», name it RedCheck, paste the URL above and choose OAuth.",
+            'Open "Settings" → "Apps & Connectors" → "Advanced settings" and turn on "Developer mode".',
+            'Press "Create", name it RedCheck, paste the URL above and choose OAuth.',
             SIGN_IN.en,
             "In a chat, pick RedCheck from the + menu and ask what you need.",
         ],
         gemini: [
-            "Open the side menu (☰) → «Customise» → «Connectors».",
-            "Press «+ Custom» and paste the URL above into «MCP server URL».",
+            'Open the side menu (☰) → "Customise" → "Connectors".',
+            'Press "+ Custom" and paste the URL above into "MCP server URL".',
             SIGN_IN.en,
-            "In a chat, ask what you need, e.g. «What's pending today?».",
+            `In a chat, ask what you need, e.g. "What's pending today?".`,
         ],
     },
 };
