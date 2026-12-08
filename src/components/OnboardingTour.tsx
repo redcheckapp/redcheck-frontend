@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Sparkles, CalendarDays, Focus } from "lucide-react";
+import { Check, Sparkles, CalendarDays, Focus, Plug } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext"; // <-- We import the context
 import { ModalOverlay } from "./ModalOverlay";
 import { useSwipeToDismiss } from "../hooks/useSwipeToDismiss";
@@ -7,6 +7,8 @@ import { useSwipeToDismiss } from "../hooks/useSwipeToDismiss";
 interface OnboardingTourProps {
     isOpen: boolean;
     onClose: () => void;
+    // redcheck-mcp's public URL; without it there's no AI step.
+    mcpUrl?: string;
 }
 
 // --- Translation dictionary for OnboardingTour ---
@@ -34,6 +36,10 @@ const translations = {
                 desc: "Activa el Modo Enfoque para ocultar lo que no necesitas, y pulsa Ctrl/Cmd+K en cualquier momento para buscar o ejecutar acciones al instante."
             },
         ],
+        aiStep: {
+            title: "Úsalo desde tu IA",
+            desc: "Conecta RedCheck con Claude, ChatGPT o Gemini y gestiona tus tareas hablando. Lo tienes en «Conectar con IA», en la barra lateral."
+        },
     },
     en: {
         skip: "Skip",
@@ -58,6 +64,10 @@ const translations = {
                 desc: "Turn on Focus Mode to hide what you don't need, and press Ctrl/Cmd+K anytime to search or run actions instantly."
             },
         ],
+        aiStep: {
+            title: "Use it from your AI",
+            desc: "Connect RedCheck to Claude, ChatGPT or Gemini and manage your tasks by talking. Find it under \"Connect AI\" in the sidebar."
+        },
     },
 };
 
@@ -68,13 +78,16 @@ const STEP_ICONS = [Check, Sparkles, CalendarDays, Focus];
 // re-openable anytime via the command palette's "Show tour" action. Built
 // on ModalOverlay like every other modal here, so it gets focus-trap/
 // Escape/backdrop for free.
-export const OnboardingTour = ({ isOpen, onClose }: OnboardingTourProps) => {
+export const OnboardingTour = ({ isOpen, onClose, mcpUrl = import.meta.env.VITE_MCP_URL }: OnboardingTourProps) => {
     const { language } = useLanguage();
     const t = translations[language as keyof typeof translations];
     const [step, setStep] = useState(0);
 
-    const isLastStep = step === t.steps.length - 1;
-    const StepIcon = STEP_ICONS[step];
+    // The "use it from your AI" step only exists where redcheck-mcp does.
+    const steps = mcpUrl ? [...t.steps, t.aiStep] : t.steps;
+    const icons = mcpUrl ? [...STEP_ICONS, Plug] : STEP_ICONS;
+    const isLastStep = step === steps.length - 1;
+    const StepIcon = icons[step];
 
     const handleClose = () => {
         onClose();
@@ -100,15 +113,15 @@ export const OnboardingTour = ({ isOpen, onClose }: OnboardingTourProps) => {
                             <StepIcon size={26} strokeWidth={2.25} />
                         </div>
                         <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 tracking-tight">
-                            {t.steps[step].title}
+                            {steps[step].title}
                         </h2>
                         <p className="text-sm text-gray-500 dark:text-gray-400 mt-2 leading-relaxed">
-                            {t.steps[step].desc}
+                            {steps[step].desc}
                         </p>
                     </div>
 
                     <div className="flex items-center justify-center gap-1.5 pb-6">
-                        {t.steps.map((_, i) => (
+                        {steps.map((_, i) => (
                             <span
                                 key={i}
                                 className={`h-1.5 rounded-full transition-all duration-300 ${
