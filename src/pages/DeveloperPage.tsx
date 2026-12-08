@@ -12,7 +12,7 @@ import type { AdminFeedback, AiUsageStats, FeedbackCategory, FeedbackStatus, Sys
 const translations = {
     es: {
         title: "Panel de desarrollador",
-        subtitle: "Solo visible para ti: feedback de usuarios y uso de SmartCheck AI",
+        subtitle: "Feedback de usuarios y uso de SmartCheck AI. Solo lo ves tú.",
         back: "Volver al dashboard",
         refresh: "Actualizar",
         noAccessTitle: "Sin acceso",
@@ -34,7 +34,7 @@ const translations = {
         colUsing: "Usan la app",
         colSignups: "Altas",
         usersFootnote: (google: number, total: number) =>
-            `"Activos": han abierto la app. "Usan la app": han creado o completado una tarea. Sin cuentas demo ni la tuya. ${google} de ${total} entran con Google.`,
+            `"Activos" son quienes han abierto la app, y "Usan la app", quienes han creado o completado una tarea. Sin cuentas demo ni la tuya. ${google} de ${total} entran con Google.`,
         systemSection: "Sistema",
         sysBackend: "Backend",
         sysFrontend: "Frontend",
@@ -56,7 +56,7 @@ const translations = {
         kpiFailRate: "Tasa de fallo",
         kpiAvgDuration: "Duración media",
         aiFootnote: (users: number, outcomes: number) =>
-            `${users} ${users === 1 ? "usuario distinto" : "usuarios distintos"} · ${outcomes} resultados enviados. Cada análisis: 1-3 llamadas a Gemini + 1 embedding.`,
+            `${users} ${users === 1 ? "usuario distinto" : "usuarios distintos"} · ${outcomes} resultados enviados. Cada análisis cuesta 1-3 llamadas a Gemini y 1 embedding.`,
         chartTitle: "Análisis por día",
         showTable: "Ver como tabla",
         hideTable: "Ver gráfico",
@@ -96,7 +96,7 @@ const translations = {
     },
     en: {
         title: "Developer dashboard",
-        subtitle: "Only visible to you: user feedback and SmartCheck AI usage",
+        subtitle: "User feedback and SmartCheck AI usage. Only you can see it.",
         back: "Back to dashboard",
         refresh: "Refresh",
         noAccessTitle: "No access",
@@ -118,7 +118,7 @@ const translations = {
         colUsing: "Using the app",
         colSignups: "Sign-ups",
         usersFootnote: (google: number, total: number) =>
-            `"Active": opened the app. "Using the app": created or completed a task. Demo accounts and yours excluded. ${google} of ${total} sign in with Google.`,
+            `"Active" means they opened the app, and "Using the app" that they created or completed a task. Demo accounts and yours are excluded. ${google} of ${total} sign in with Google.`,
         systemSection: "System",
         sysBackend: "Backend",
         sysFrontend: "Frontend",
@@ -139,7 +139,7 @@ const translations = {
         kpiFailRate: "Failure rate",
         kpiAvgDuration: "Avg. duration",
         aiFootnote: (users: number, outcomes: number) =>
-            `${users} distinct ${users === 1 ? "user" : "users"} · ${outcomes} outcomes sent. Each analysis: 1-3 Gemini calls + 1 embedding.`,
+            `${users} distinct ${users === 1 ? "user" : "users"} · ${outcomes} outcomes sent. Each analysis costs 1-3 Gemini calls and 1 embedding.`,
         chartTitle: "Analyses per day",
         showTable: "Show as table",
         hideTable: "Show chart",
