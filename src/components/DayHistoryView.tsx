@@ -109,7 +109,7 @@ const SnapshotTaskRow = ({ task, t, locale }: { task: SnapshotTask; t: Translati
                     {task.title}
                     {task.description && (
                         <span className={`ml-2 font-normal ${done ? "text-gray-400 dark:text-gray-600" : overdue ? "text-red-700 dark:text-red-300" : "text-gray-500 dark:text-gray-400"}`}>
-                            — {task.description}
+                            · {task.description}
                         </span>
                     )}
                 </p>

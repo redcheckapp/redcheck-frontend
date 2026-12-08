@@ -25,7 +25,7 @@ const ALIAS_MAX_LENGTH = 30;
 const translations = {
     es: {
         title: "Editar alias",
-        subtitle: "Así te saludará el panel — puedes cambiarlo cuando quieras",
+        subtitle: "Así te saludará el panel. Cámbialo cuando quieras.",
         close: "Cerrar",
         lblAlias: "Alias",
         hint: "Déjalo vacío para usar tu nombre de usuario",
@@ -37,7 +37,7 @@ const translations = {
     },
     en: {
         title: "Edit alias",
-        subtitle: "This is how the dashboard greets you — change it whenever you like",
+        subtitle: "How the dashboard greets you. Change it any time.",
         close: "Close",
         lblAlias: "Alias",
         hint: "Leave it empty to use your username instead",

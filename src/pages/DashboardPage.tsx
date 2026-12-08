@@ -99,7 +99,7 @@ const translations = {
         perfSubtitle: "Historial de constancia",
         notes: "Notas",
         focusActiveTitle: "Modo Foco Activo",
-        focusActiveDesc: "El calendario principal está oculto. Concéntrate en completar tus tareas de hoy para mantener tu racha de progreso en verde.",
+        focusActiveDesc: "El calendario está oculto. Céntrate en las tareas de hoy para mantener tu racha.",
         dismissFocusTip: "Cerrar aviso",
         loadingSpace: "Cargando tu espacio...",
         openMenu: "Abrir menú",
@@ -116,7 +116,7 @@ const translations = {
         reminderDueIn: "vence en",
         reminderMinutes: "min",
         welcomeTitle: "¡Bienvenido a RedCheck!",
-        welcomeDesc: "Organiza tus tareas por asignaturas. Crea la primera para empezar y deja que SmartCheck AI te ayude a priorizar tu día.",
+        welcomeDesc: "Organiza tus tareas por asignaturas. Crea la primera y SmartCheck AI te ayudará a priorizar.",
         selectTasks: "Seleccionar",
         sortByDeadline: "Fecha límite",
         ttSortByDeadline: "Ordenar tareas por fecha límite",
@@ -209,7 +209,7 @@ const translations = {
         perfSubtitle: "Consistency history",
         notes: "Notes",
         focusActiveTitle: "Focus Mode Active",
-        focusActiveDesc: "The main calendar is hidden. Focus on completing your tasks today to keep your progress streak green.",
+        focusActiveDesc: "The calendar is hidden. Focus on today's tasks to keep your streak going.",
         dismissFocusTip: "Dismiss tip",
         loadingSpace: "Loading your space...",
         openMenu: "Open menu",
@@ -226,7 +226,7 @@ const translations = {
         reminderDueIn: "due in",
         reminderMinutes: "min",
         welcomeTitle: "Welcome to RedCheck!",
-        welcomeDesc: "Organize your tasks by subject. Create your first one to get started and let SmartCheck AI help prioritize your day.",
+        welcomeDesc: "Organize your tasks by subject. Create your first one and SmartCheck AI will help you prioritize.",
         selectTasks: "Select",
         sortByDeadline: "Deadline",
         ttSortByDeadline: "Sort tasks by deadline",
@@ -1260,7 +1260,7 @@ const DashboardPage = () => {
 
                     remindedTaskIdsRef.current.add(task.id);
                     const minutesLeft = Math.max(1, Math.round(msUntilDue / 60000));
-                    const message = `${task.title} — ${t.reminderDueIn} ${minutesLeft} ${t.reminderMinutes}`;
+                    const message = `${task.title}: ${t.reminderDueIn} ${minutesLeft} ${t.reminderMinutes}`;
 
                     toast(message, { icon: "⏰" });
                     // `remindersEnabled` only ever becomes true right after

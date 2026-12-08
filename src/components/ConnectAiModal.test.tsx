@@ -124,7 +124,7 @@ describe("ConnectAiModal", () => {
         const onOpenSettings = vi.fn();
         renderModal({ onClose, onOpenSettings });
 
-        fireEvent.click(screen.getByRole("button", { name: "Settings → Connected apps" }));
+        fireEvent.click(screen.getByRole("button", { name: "Connected apps" }));
         expect(onClose).toHaveBeenCalledTimes(1);
         expect(onOpenSettings).toHaveBeenCalledTimes(1);
     });

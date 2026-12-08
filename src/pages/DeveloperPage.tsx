@@ -12,7 +12,7 @@ import type { AdminFeedback, AiUsageStats, FeedbackCategory, FeedbackStatus, Sys
 const translations = {
     es: {
         title: "Panel de desarrollador",
-        subtitle: "Solo visible para ti — feedback de usuarios y uso de SmartCheck AI",
+        subtitle: "Solo visible para ti: feedback de usuarios y uso de SmartCheck AI",
         back: "Volver al dashboard",
         refresh: "Actualizar",
         noAccessTitle: "Sin acceso",
@@ -34,7 +34,7 @@ const translations = {
         colUsing: "Usan la app",
         colSignups: "Altas",
         usersFootnote: (google: number, total: number) =>
-            `«Activos» = han abierto la app (se registra desde que se desplegó esta versión). «Usan la app» = han completado o creado alguna tarea, con histórico completo. Sin cuentas demo ni la tuya. ${google} de ${total} entran con Google.`,
+            `"Activos": han abierto la app. "Usan la app": han creado o completado una tarea. Sin cuentas demo ni la tuya. ${google} de ${total} entran con Google.`,
         systemSection: "Sistema",
         sysBackend: "Backend",
         sysFrontend: "Frontend",
@@ -56,7 +56,7 @@ const translations = {
         kpiFailRate: "Tasa de fallo",
         kpiAvgDuration: "Duración media",
         aiFootnote: (users: number, outcomes: number) =>
-            `${users} ${users === 1 ? "usuario distinto" : "usuarios distintos"} · ${outcomes} resultados de tarea enviados (1 embedding cada uno). Cada análisis cuesta 1–3 llamadas a Gemini + 1 embedding.`,
+            `${users} ${users === 1 ? "usuario distinto" : "usuarios distintos"} · ${outcomes} resultados enviados. Cada análisis: 1-3 llamadas a Gemini + 1 embedding.`,
         chartTitle: "Análisis por día",
         showTable: "Ver como tabla",
         hideTable: "Ver gráfico",
@@ -96,7 +96,7 @@ const translations = {
     },
     en: {
         title: "Developer dashboard",
-        subtitle: "Only visible to you — user feedback and SmartCheck AI usage",
+        subtitle: "Only visible to you: user feedback and SmartCheck AI usage",
         back: "Back to dashboard",
         refresh: "Refresh",
         noAccessTitle: "No access",
@@ -118,7 +118,7 @@ const translations = {
         colUsing: "Using the app",
         colSignups: "Sign-ups",
         usersFootnote: (google: number, total: number) =>
-            `"Active" = opened the app (recorded since this version was deployed). "Using the app" = completed or created a task, with full history. Demo accounts and yours are excluded. ${google} of ${total} sign in with Google.`,
+            `"Active": opened the app. "Using the app": created or completed a task. Demo accounts and yours excluded. ${google} of ${total} sign in with Google.`,
         systemSection: "System",
         sysBackend: "Backend",
         sysFrontend: "Frontend",
@@ -139,7 +139,7 @@ const translations = {
         kpiFailRate: "Failure rate",
         kpiAvgDuration: "Avg. duration",
         aiFootnote: (users: number, outcomes: number) =>
-            `${users} distinct ${users === 1 ? "user" : "users"} · ${outcomes} task outcomes sent (1 embedding each). Each analysis costs 1–3 Gemini calls + 1 embedding.`,
+            `${users} distinct ${users === 1 ? "user" : "users"} · ${outcomes} outcomes sent. Each analysis: 1-3 Gemini calls + 1 embedding.`,
         chartTitle: "Analyses per day",
         showTable: "Show as table",
         hideTable: "Show chart",
@@ -653,7 +653,7 @@ const DeveloperPage = () => {
         return counts;
     }, [feedback]);
 
-    const stickiness = userStats && userStats.seen30d > 0 ? `${Math.round((userStats.seen7d / userStats.seen30d) * 100)}%` : "—";
+    const stickiness = userStats && userStats.seen30d > 0 ? `${Math.round((userStats.seen7d / userStats.seen30d) * 100)}%` : "-";
     const fmtInstant = (iso: string | null) => iso
         ? new Date(iso).toLocaleString(language === "es" ? "es-ES" : "en-US", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })
         : t.sysUnknown;

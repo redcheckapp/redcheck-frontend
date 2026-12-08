@@ -25,20 +25,20 @@ const translations = {
             },
             {
                 title: "Prioriza con SmartCheck AI",
-                desc: "Genera un plan diario que analiza tus tareas pendientes y te dice cuáles atacar primero según su urgencia."
+                desc: "Genera un plan del día que te dice qué tareas atacar primero según su urgencia."
             },
             {
                 title: "Vista de calendario",
-                desc: "Consulta tus tareas por día, semana o mes, y crea o reprograma tareas directamente desde el calendario."
+                desc: "Mira tus tareas por día, semana o mes, y créalas o muévelas desde el calendario."
             },
             {
                 title: "Trabaja sin distracciones",
-                desc: "Activa el Modo Enfoque para ocultar lo que no necesitas, y pulsa Ctrl/Cmd+K en cualquier momento para buscar o ejecutar acciones al instante."
+                desc: "El Modo Enfoque oculta lo que no necesitas. Pulsa Ctrl/Cmd+K para buscar o hacer cualquier acción."
             },
         ],
         aiStep: {
             title: "Úsalo desde tu IA",
-            desc: "Conecta RedCheck con Claude, ChatGPT o Gemini y gestiona tus tareas hablando. Lo tienes en «Conectar con IA», en la barra lateral."
+            desc: 'Gestiona tus tareas hablando con Claude, ChatGPT o Gemini. Lo tienes en "Conectar con IA", en la barra lateral.'
         },
     },
     en: {
@@ -53,20 +53,20 @@ const translations = {
             },
             {
                 title: "Prioritize with SmartCheck AI",
-                desc: "Generate a daily plan that analyzes your pending tasks and tells you what to tackle first based on urgency."
+                desc: "Get a daily plan that tells you which tasks to tackle first, by urgency."
             },
             {
                 title: "Calendar view",
-                desc: "Check your tasks by day, week, or month, and create or reschedule tasks directly from the calendar."
+                desc: "See your tasks by day, week or month, and create or move them from the calendar."
             },
             {
                 title: "Work distraction-free",
-                desc: "Turn on Focus Mode to hide what you don't need, and press Ctrl/Cmd+K anytime to search or run actions instantly."
+                desc: "Focus Mode hides what you don't need. Press Ctrl/Cmd+K to search or run any action."
             },
         ],
         aiStep: {
             title: "Use it from your AI",
-            desc: "Connect RedCheck to Claude, ChatGPT or Gemini and manage your tasks by talking. Find it under \"Connect AI\" in the sidebar."
+            desc: 'Manage your tasks by talking to Claude, ChatGPT or Gemini. Find it under "Connect AI" in the sidebar.'
         },
     },
 };

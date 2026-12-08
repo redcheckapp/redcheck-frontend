@@ -31,7 +31,7 @@ const translations = {
         toastTrashEmptied: "Papelera vaciada correctamente",
         confirmDeleteSubject: "¿Borrar definitivamente? Esta acción es irreversible.",
         confirmDeleteTask: "¿Borrar definitivamente?",
-        confirmEmptyTrash: "¿Estás seguro de que quieres vaciar toda la papelera? Esta acción es irreversible y se perderán todos los datos.",
+        confirmEmptyTrash: "Se borrará todo para siempre. No se puede deshacer.",
         errEmptyTrash: "Hubo un error al vaciar algunos elementos."
     },
     en: {
@@ -55,7 +55,7 @@ const translations = {
         toastTrashEmptied: "Trash emptied successfully",
         confirmDeleteSubject: "Delete permanently? This action is irreversible.",
         confirmDeleteTask: "Delete permanently?",
-        confirmEmptyTrash: "Are you sure you want to empty the trash? This action is irreversible and all data will be lost.",
+        confirmEmptyTrash: "Everything will be deleted for good. This can't be undone.",
         errEmptyTrash: "There was an error emptying some items."
     }
 };

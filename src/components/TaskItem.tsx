@@ -310,7 +310,7 @@ export const TaskItem = memo(({
                         {task.description && (
                             <span className={`ml-2 font-normal transition 
                                 ${task.completed ? "text-gray-300 dark:text-gray-600" : "text-gray-500 dark:text-gray-500"}`}>
-                                — {task.description}
+                                · {task.description}
                             </span>
                         )}
                     </p>

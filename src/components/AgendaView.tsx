@@ -1317,7 +1317,7 @@ export const AgendaView = memo(({ subjects = [], onCreateTask, onUpdateTask, onD
                 onClick={() => openEditModal(task)}
                 role="button"
                 tabIndex={0}
-                aria-label={`${task.subjectName} — ${task.title}`}
+                aria-label={`${task.subjectName}: ${task.title}`}
                 onKeyDown={(e) => handleActivateKeyDown(e, () => openEditModal(task))}
                 style={{ animationDelay: `${taskIdx * 40}ms` }}
                 className={`animate-chip-in bg-white dark:bg-gray-800 border p-2 sm:p-3 rounded-xl shadow-sm flex items-start gap-2 sm:gap-3 transition-all hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] cursor-grab active:cursor-grabbing outline-none focus-visible:ring-2 focus-visible:ring-red-400 dark:focus-visible:ring-red-500 ${
@@ -1366,11 +1366,11 @@ export const AgendaView = memo(({ subjects = [], onCreateTask, onUpdateTask, onD
                 draggable
                 onDragStart={(e) => handleChipDragStart(e, task)}
                 onDragEnd={handleChipDragEnd}
-                title={`${task.subjectName} — ${task.title}`}
+                title={`${task.subjectName}: ${task.title}`}
                 onClick={() => openEditModal(task)}
                 role="button"
                 tabIndex={0}
-                aria-label={`${task.subjectName} — ${task.title}`}
+                aria-label={`${task.subjectName}: ${task.title}`}
                 onKeyDown={(e) => handleActivateKeyDown(e, () => openEditModal(task))}
                 style={{ animationDelay: `${taskIdx * 40}ms` }}
                 className={`animate-chip-in flex items-center gap-1.5 px-2 py-1 rounded-lg border text-xs shrink-0 cursor-grab active:cursor-grabbing transition-all hover:shadow-sm hover:-translate-y-px active:translate-y-0 active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-red-400 dark:focus-visible:ring-red-500 ${
@@ -1486,7 +1486,7 @@ export const AgendaView = memo(({ subjects = [], onCreateTask, onUpdateTask, onD
         const color = category?.color ?? DEFAULT_EVENT_COLOR;
         const timeString = event.allDay
             ? t.lblAllDay
-            : `${new Date(event.startDateTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}–${new Date(event.endDateTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+            : `${new Date(event.startDateTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}-${new Date(event.endDateTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
         return (
             <div
                 key={`ev-${event.id}`}
@@ -1543,7 +1543,7 @@ export const AgendaView = memo(({ subjects = [], onCreateTask, onUpdateTask, onD
         const color = category?.color ?? DEFAULT_EVENT_COLOR;
         const topRem = (startMinutes / 60) * DAY_VIEW_ROW_HEIGHT_REM;
         const heightRem = Math.max(MIN_EVENT_BLOCK_HEIGHT_REM, ((endMinutes - startMinutes) / 60) * DAY_VIEW_ROW_HEIGHT_REM);
-        const timeString = `${start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}–${end.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+        const timeString = `${start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}-${end.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
         // A small px gutter between side-by-side columns (when events
         // overlap each other) — subtracted from width/added to left so
         // blocks never visually touch. Irrelevant (totalCols === 1) for the
@@ -1558,7 +1558,7 @@ export const AgendaView = memo(({ subjects = [], onCreateTask, onUpdateTask, onD
                 onClick={() => openEditEventModal(event)}
                 role="button"
                 tabIndex={0}
-                aria-label={`${event.title} — ${timeString}`}
+                aria-label={`${event.title}, ${timeString}`}
                 onKeyDown={(e) => handleActivateKeyDown(e, () => openEditEventModal(event))}
                 style={{
                     top: `${topRem}rem`,
@@ -1818,11 +1818,11 @@ export const AgendaView = memo(({ subjects = [], onCreateTask, onUpdateTask, onD
                                                             draggable
                                                             onDragStart={(e) => handleChipDragStart(e, task)}
                                                             onDragEnd={handleChipDragEnd}
-                                                            title={`${task.subjectName} — ${task.title} (${priorityLabel(task.priority, t)})`}
+                                                            title={`${task.subjectName}: ${task.title} (${priorityLabel(task.priority, t)})`}
                                                             onClick={(e) => { e.stopPropagation(); openEditModal(task); }}
                                                             role="button"
                                                             tabIndex={0}
-                                                            aria-label={`${task.subjectName} — ${task.title}`}
+                                                            aria-label={`${task.subjectName}: ${task.title}`}
                                                             onKeyDown={(e) => { e.stopPropagation(); handleActivateKeyDown(e, () => openEditModal(task)); }}
                                                             style={{ animationDelay: `${taskIdx * 40}ms` }}
                                                             // Priority reads here as a left border accent (border-l-2)
@@ -1963,11 +1963,11 @@ export const AgendaView = memo(({ subjects = [], onCreateTask, onUpdateTask, onD
                                                             draggable
                                                             onDragStart={(e) => handleChipDragStart(e, task)}
                                                             onDragEnd={handleChipDragEnd}
-                                                            title={`${task.subjectName} — ${task.title} (${priorityLabel(task.priority, t)})`}
+                                                            title={`${task.subjectName}: ${task.title} (${priorityLabel(task.priority, t)})`}
                                                             onClick={(e) => { e.stopPropagation(); openEditModal(task); }}
                                                             role="button"
                                                             tabIndex={0}
-                                                            aria-label={`${task.subjectName} — ${task.title}`}
+                                                            aria-label={`${task.subjectName}: ${task.title}`}
                                                             onKeyDown={(e) => { e.stopPropagation(); handleActivateKeyDown(e, () => openEditModal(task)); }}
                                                             style={{ animationDelay: `${taskIdx * 40}ms` }}
                                                             className={`animate-chip-in flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-1 sm:py-1.5 rounded-lg border-l-2 text-[9px] sm:text-[10px] font-semibold shrink-0 cursor-grab active:cursor-grabbing shadow-sm transition-all hover:shadow-md hover:-translate-y-px active:translate-y-0 active:scale-[0.97] outline-none focus-visible:ring-2 focus-visible:ring-red-400 dark:focus-visible:ring-red-500 ${
@@ -2165,7 +2165,7 @@ export const AgendaView = memo(({ subjects = [], onCreateTask, onUpdateTask, onD
                                                 style={{ top: `${(lo / 60) * DAY_VIEW_ROW_HEIGHT_REM}rem`, height: `${Math.max(0.25, ((hi - lo) / 60) * DAY_VIEW_ROW_HEIGHT_REM)}rem` }}
                                             >
                                                 <span className="mt-1 text-[10px] sm:text-xs font-bold text-red-600 dark:text-red-400 bg-white/95 dark:bg-gray-900/95 px-1.5 py-0.5 rounded-md shadow-sm whitespace-nowrap">
-                                                    {formatMinutesOfDay(lo)} – {formatMinutesOfDay(hi)}
+                                                    {formatMinutesOfDay(lo)} - {formatMinutesOfDay(hi)}
                                                 </span>
                                             </div>
                                         );
