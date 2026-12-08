@@ -74,7 +74,9 @@ describe("ConnectAiCard", () => {
     });
 
     it("is hidden and makes no request without an MCP URL", () => {
-        renderCard({ mcpUrl: undefined });
+        // "" rather than undefined: undefined falls back to VITE_MCP_URL,
+        // which a local .env may set.
+        renderCard({ mcpUrl: "" });
         expect(screen.queryByText(TEXT)).toBeNull();
         expect(getMcpTokens).not.toHaveBeenCalled();
     });

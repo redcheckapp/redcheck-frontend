@@ -124,7 +124,9 @@ describe("ConnectedAppsSection", () => {
 
     it("only says nothing is connected when the URL isn't known", async () => {
         vi.mocked(getMcpTokens).mockResolvedValue([]);
-        renderSection(undefined);
+        // "" rather than undefined: undefined falls back to VITE_MCP_URL,
+        // which a local .env may set.
+        renderSection("");
 
         expect(await screen.findByText("No apps connected.")).toBeTruthy();
         expect(screen.queryByText(/add a connector/)).toBeNull();
