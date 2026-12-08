@@ -10,6 +10,8 @@ export interface CommandAction {
     label: string;
     icon: LucideIcon;
     onSelect: () => void;
+    // Extra words an action is also found by (e.g. "mcp" for Connect AI).
+    keywords?: string[];
 }
 
 interface CommandPaletteProps {
@@ -69,7 +71,8 @@ export const CommandPalette = ({
     const filteredActions = useMemo(() => {
         const q = query.trim().toLowerCase();
         if (!q) return actions;
-        return actions.filter(a => a.label.toLowerCase().includes(q));
+        return actions.filter(a =>
+            a.label.toLowerCase().includes(q) || (a.keywords ?? []).some(k => k.includes(q)));
     }, [actions, query]);
 
     // Matches by subject NAME (not task title, see taskResults below) — a

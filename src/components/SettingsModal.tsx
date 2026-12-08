@@ -31,6 +31,8 @@ interface SettingsModalProps {
     heatmapEnabled: boolean;
     onToggleHeatmap: () => void;
     onOpenFeedback: () => void;
+    // Opens the "use RedCheck from your AI" guide from Connected apps.
+    onOpenConnectAi?: () => void;
     // Developer dashboard row, only rendered for admins (see UserResponse.isAdmin).
     isAdmin?: boolean;
     onOpenDeveloperDashboard?: () => void;
@@ -220,7 +222,7 @@ const chipClass = (selected: boolean) =>
             : "bg-gray-50 dark:bg-gray-800/60 border-transparent text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
     }`;
 
-export const SettingsModal = ({ isOpen, onClose, handleDeleteAccount, userEmail, alias, onOpenEditAlias, hasPassword, onOpenChangePassword, remindersEnabled, onToggleReminders, taskFeedbackEnabled, onToggleTaskFeedback, showTasksInCalendar, onToggleShowTasksInCalendar, heatmapEnabled, onToggleHeatmap, onOpenFeedback, isAdmin = false, onOpenDeveloperDashboard }: SettingsModalProps) => {
+export const SettingsModal = ({ isOpen, onClose, handleDeleteAccount, userEmail, alias, onOpenEditAlias, hasPassword, onOpenChangePassword, remindersEnabled, onToggleReminders, taskFeedbackEnabled, onToggleTaskFeedback, showTasksInCalendar, onToggleShowTasksInCalendar, heatmapEnabled, onToggleHeatmap, onOpenFeedback, onOpenConnectAi, isAdmin = false, onOpenDeveloperDashboard }: SettingsModalProps) => {
     const { theme, toggleTheme } = useTheme();
     const { language, toggleLanguage } = useLanguage(); // We extract the language and the toggle function
     const { colorblindMode, setColorblindMode, fontSize, setFontSize } = useAccessibility();
@@ -574,7 +576,7 @@ export const SettingsModal = ({ isOpen, onClose, handleDeleteAccount, userEmail,
                         ChatGPT...) connected through redcheck-mcp, each
                         revocable. Self-contained: loads its own data when
                         this modal opens. */}
-                    <ConnectedAppsSection />
+                    <ConnectedAppsSection onShowGuide={onOpenConnectAi} />
 
                     {/* Section 4: Support — a single discreet row, not a
                         prominent CTA, opening FeedbackModal (DashboardPage

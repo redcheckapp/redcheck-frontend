@@ -17,16 +17,39 @@ const makeToken = (id: number, name: string, lastUsedAt: string | null = null): 
     expiresAt: "2027-03-01T10:00:00",
 });
 
-const renderSection = (mcpUrl?: string) =>
+const renderSection = (mcpUrl?: string, onShowGuide?: () => void) =>
     render(
         <LanguageProvider>
             <ThemeProvider>
                 <ConfirmProvider>
-                    <ConnectedAppsSection mcpUrl={mcpUrl} />
+                    <ConnectedAppsSection mcpUrl={mcpUrl} onShowGuide={onShowGuide} />
                 </ConfirmProvider>
             </ThemeProvider>
         </LanguageProvider>
     );
+
+describe("ConnectedAppsSection guide button", () => {
+    beforeEach(() => {
+        vi.mocked(getMcpTokens).mockReset();
+    });
+
+    it("offers How to connect only with onShowGuide, and calls it", async () => {
+        vi.mocked(getMcpTokens).mockResolvedValue([]);
+        const onShowGuide = vi.fn();
+        renderSection("https://mcp.example.com", onShowGuide);
+
+        fireEvent.click(await screen.findByRole("button", { name: "How to connect" }));
+        expect(onShowGuide).toHaveBeenCalledOnce();
+    });
+
+    it("has no How to connect button without onShowGuide", async () => {
+        vi.mocked(getMcpTokens).mockResolvedValue([]);
+        renderSection("https://mcp.example.com");
+
+        expect(await screen.findByText("No apps connected.")).toBeTruthy();
+        expect(screen.queryByRole("button", { name: "How to connect" })).toBeNull();
+    });
+});
 
 describe("ConnectedAppsSection", () => {
     beforeEach(() => {

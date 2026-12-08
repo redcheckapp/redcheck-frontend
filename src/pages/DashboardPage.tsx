@@ -2,7 +2,7 @@ import { Sidebar } from "../components/Sidebar";
 import { SubjectSection } from "../components/SubjectSection";
 import { OverdueSection } from "../components/OverdueSection";
 import { useState, useEffect, useId, useMemo, useRef, useCallback, Suspense, lazy } from "react";
-import { Check, Coffee, Plus, Focus, LayoutGrid, Menu, Calendar, ListChecks, BarChart3, Eye, X, Search, Sparkles, CheckSquare, Trash2, Settings, Moon, Sun, Languages, Archive, HelpCircle, ArrowUpDown, MessageSquarePlus, Clock3, Repeat, Pencil, RefreshCw, StickyNote, ChevronLeft, CalendarDays, RotateCcw } from "lucide-react";
+import { Check, Coffee, Plus, Focus, LayoutGrid, Menu, Calendar, ListChecks, BarChart3, Eye, X, Search, Sparkles, CheckSquare, Trash2, Settings, Moon, Sun, Languages, Archive, HelpCircle, ArrowUpDown, MessageSquarePlus, Clock3, Repeat, Pencil, RefreshCw, StickyNote, ChevronLeft, CalendarDays, RotateCcw, Plug } from "lucide-react";
 import { DayNavigator } from "../components/DayNavigator";
 import { DayHistoryView } from "../components/DayHistoryView";
 import { getHistoryBounds } from "../api/historyApi";
@@ -44,6 +44,8 @@ const FeedbackModal = lazy(() => import("../components/FeedbackModal").then(m =>
 const ChangePasswordModal = lazy(() => import("../components/ChangePasswordModal").then(m => ({ default: m.ChangePasswordModal })));
 const EditAliasModal = lazy(() => import("../components/EditAliasModal").then(m => ({ default: m.EditAliasModal })));
 const NotesModal = lazy(() => import("../components/NotesModal").then(m => ({ default: m.NotesModal })));
+import { ConnectAiCard } from "../components/ConnectAiCard";
+const ConnectAiModal = lazy(() => import("../components/ConnectAiModal").then(m => ({ default: m.ConnectAiModal })));
 
 // Soonest deadline first — mirrors sortTasksByPriority's shape (copy, stable
 // for equal keys) but lives here rather than in priorityColors.ts since it
@@ -164,6 +166,7 @@ const translations = {
         actionShowAgenda: "Mostrar agenda",
         actionFocusMode: "Activar Modo Foco",
         actionShowTour: "Ver el tour de bienvenida",
+        actionConnectAi: "Conectar con Claude, ChatGPT o Gemini",
         actionSendFeedback: "Enviar feedback",
         actionPreviousDay: "Día anterior",
         actionGoToDate: "Ir a una fecha…",
@@ -273,6 +276,7 @@ const translations = {
         actionShowAgenda: "Show agenda",
         actionFocusMode: "Turn on Focus Mode",
         actionShowTour: "Show welcome tour",
+        actionConnectAi: "Connect Claude, ChatGPT or Gemini",
         actionSendFeedback: "Send feedback",
         actionPreviousDay: "Previous day",
         actionGoToDate: "Go to date…",
@@ -377,6 +381,19 @@ const DashboardPage = () => {
     const handleOpenEditAlias = () => {
         setIsSettingsOpen(false);
         setShowEditAliasModal(true);
+    };
+
+    // "Use RedCheck from your AI" guide (spec: specs/connect-ai.md). Every
+    // way in is hidden when redcheck-mcp's URL isn't configured.
+    const [isConnectAiOpen, setIsConnectAiOpen] = useState(false);
+    const hasMcp = Boolean(import.meta.env.VITE_MCP_URL);
+    const handleOpenConnectAi = () => {
+        setIsSettingsOpen(false);
+        setIsConnectAiOpen(true);
+    };
+    const handleOpenSettingsFromConnectAi = () => {
+        setIsConnectAiOpen(false);
+        setIsSettingsOpen(true);
     };
 
     // Selecting a task result in the command palette surfaces it the same
@@ -1332,7 +1349,7 @@ const DashboardPage = () => {
             }
 
             if (e.key !== "Escape") return;
-            if (isSettingsOpen || isAiModalOpen || paletteOpen || showFeedbackModal || showChangePasswordModal || showEditAliasModal || showNotesModal) return;
+            if (isSettingsOpen || isAiModalOpen || paletteOpen || showFeedbackModal || showChangePasswordModal || showEditAliasModal || showNotesModal || isConnectAiOpen) return;
 
             if (historyPickerOpen) {
                 // Only the picker: Escape never also leaves the past day.
@@ -1372,6 +1389,7 @@ const DashboardPage = () => {
         showChangePasswordModal,
         showEditAliasModal,
         showNotesModal,
+        isConnectAiOpen,
         mobileSidebarOpen,
         showTrash,
         showRoutines,
@@ -1612,6 +1630,13 @@ const DashboardPage = () => {
             icon: HelpCircle,
             onSelect: () => setShowOnboarding(true),
         },
+        ...(hasMcp ? [{
+            id: "connect-ai",
+            label: t.actionConnectAi,
+            icon: Plug,
+            keywords: ["mcp", "claude", "chatgpt", "gemini", "ia", "ai"],
+            onSelect: () => setIsConnectAiOpen(true),
+        }] : []),
         {
             id: "send-feedback",
             label: t.actionSendFeedback,
@@ -1667,6 +1692,7 @@ const DashboardPage = () => {
                         }
                     }}
                     onGoHome={() => { setShowTrash(false); setShowRoutines(false); }}
+                    onOpenConnectAi={hasMcp ? () => setIsConnectAiOpen(true) : undefined}
                     onMarkNotificationsRead={() => {
                         setAiNotificationReady(false);
                         feedbackReplies.forEach(reply => markNotificationRead(reply.id).catch(() => {}));
@@ -1842,7 +1868,7 @@ const DashboardPage = () => {
                                     today={todayDate}
                                     bounds={historyBounds}
                                     onNavigate={navigateToDay}
-                                    keyboardEnabled={!(isSettingsOpen || isAiModalOpen || paletteOpen || showFeedbackModal || showChangePasswordModal || showEditAliasModal || showNotesModal || showOnboarding || showTrash || showRoutines)}
+                                    keyboardEnabled={!(isSettingsOpen || isAiModalOpen || paletteOpen || showFeedbackModal || showChangePasswordModal || showEditAliasModal || showNotesModal || showOnboarding || isConnectAiOpen || showTrash || showRoutines)}
                                     pickerOpen={historyPickerOpen}
                                     onPickerOpenChange={setHistoryPickerOpen}
                                     className={`mb-4 -mx-1 ${historyDate !== null ? "sticky top-0 z-20 py-1 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm rounded-xl" : ""}`}
@@ -1911,6 +1937,18 @@ const DashboardPage = () => {
                                     />
                                 ) : (
                                 <>
+                                {/* One-time nudge towards the AI guide; renders nothing
+                                    once dismissed or once an app is connected. */}
+                                {/* Waits for the profile, so a demo account is never
+                                    asked for its tokens. Same demo check as SettingsModal. */}
+                                {userEmail && (
+                                    <div className="empty:hidden mb-4">
+                                        <ConnectAiCard
+                                            onShowGuide={() => setIsConnectAiOpen(true)}
+                                            isDemoAccount={userEmail === "demo-es@redcheck.com" || userEmail === "demo-en@redcheck.com"}
+                                        />
+                                    </div>
+                                )}
                                 {/* Client-side search over subject names and task titles —
                                     filters the list below and OverdueSection together via
                                     filteredSubjects, computed once above. */}
@@ -2357,6 +2395,7 @@ const DashboardPage = () => {
                         heatmapEnabled={heatmapEnabled}
                         onToggleHeatmap={handleToggleHeatmap}
                         onOpenFeedback={handleOpenFeedback}
+                        onOpenConnectAi={hasMcp ? handleOpenConnectAi : undefined}
                         isAdmin={isAdmin}
                         onOpenDeveloperDashboard={() => navigate("/developer")}
                     />
@@ -2392,6 +2431,11 @@ const DashboardPage = () => {
 
                 <Suspense fallback={null}>
                     <OnboardingTour isOpen={showOnboarding} onClose={handleCloseOnboarding} />
+                    <ConnectAiModal
+                        isOpen={isConnectAiOpen}
+                        onClose={() => setIsConnectAiOpen(false)}
+                        onOpenSettings={handleOpenSettingsFromConnectAi}
+                    />
                 </Suspense>
 
                 <Suspense fallback={null}>

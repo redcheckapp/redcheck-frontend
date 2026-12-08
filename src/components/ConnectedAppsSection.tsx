@@ -5,6 +5,7 @@ import { useLanguage } from "../context/LanguageContext";
 import { useConfirm } from "../context/ConfirmContext";
 import { getMcpTokens, revokeMcpToken } from "../api/mcpTokenApi";
 import type { McpTokenResponse } from "../types";
+import { connectorUrl as buildConnectorUrl } from "../utils/mcpUrl";
 
 const translations = {
     es: {
@@ -20,7 +21,8 @@ const translations = {
         revoked: "{name} ya no tiene acceso",
         revokeError: "No se pudo revocar el acceso",
         empty: "Ninguna app conectada.",
-        howTo: "Para conectar Claude o ChatGPT, añade un conector con esta URL:",
+        howTo: "Para conectar Claude, ChatGPT o Gemini, añade un conector con esta URL:",
+        showGuide: "Ver cómo conectar",
         copy: "Copiar URL",
         copied: "URL copiada",
         loadError: "No se pudieron cargar las apps conectadas.",
@@ -39,7 +41,8 @@ const translations = {
         revoked: "{name} no longer has access",
         revokeError: "Couldn't revoke access",
         empty: "No apps connected.",
-        howTo: "To connect Claude or ChatGPT, add a connector with this URL:",
+        howTo: "To connect Claude, ChatGPT or Gemini, add a connector with this URL:",
+        showGuide: "How to connect",
         copy: "Copy URL",
         copied: "URL copied",
         loadError: "Couldn't load your connected apps.",
@@ -54,12 +57,15 @@ interface ConnectedAppsSectionProps {
     // The public redcheck-mcp base URL. Without it the empty state only says
     // that nothing is connected.
     mcpUrl?: string;
+    // Opens the step-by-step guide (ConnectAiModal). Without it the empty
+    // state has no "How to connect" button.
+    onShowGuide?: () => void;
 }
 
 // Settings section listing the apps connected through redcheck-mcp (backend
 // MCP tokens), each revocable. Mounted only while SettingsModal is open, so
 // it loads then and not with the dashboard.
-export const ConnectedAppsSection = ({ mcpUrl = import.meta.env.VITE_MCP_URL }: ConnectedAppsSectionProps) => {
+export const ConnectedAppsSection = ({ mcpUrl = import.meta.env.VITE_MCP_URL, onShowGuide }: ConnectedAppsSectionProps) => {
     const { language } = useLanguage();
     const confirm = useConfirm();
     const t = translations[language as keyof typeof translations];
@@ -106,7 +112,7 @@ export const ConnectedAppsSection = ({ mcpUrl = import.meta.env.VITE_MCP_URL }: 
         }
     };
 
-    const connectorUrl = mcpUrl ? `${mcpUrl.replace(/\/+$/, "")}/mcp` : null;
+    const connectorUrl = buildConnectorUrl(mcpUrl);
 
     const handleCopy = async () => {
         if (!connectorUrl) return;
@@ -166,6 +172,15 @@ export const ConnectedAppsSection = ({ mcpUrl = import.meta.env.VITE_MCP_URL }: 
                                     <Copy size={14} />
                                 </button>
                             </div>
+                            {onShowGuide && (
+                                <button
+                                    type="button"
+                                    onClick={onShowGuide}
+                                    className="mt-3 px-3 py-1.5 rounded-lg text-sm font-medium bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/40 transition-colors active:scale-95"
+                                >
+                                    {t.showGuide}
+                                </button>
+                            )}
                         </>
                     )}
                 </div>

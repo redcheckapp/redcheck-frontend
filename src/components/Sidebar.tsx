@@ -1,4 +1,4 @@
-import { LogOut, Settings, Bell, Check, Sparkles, Trash2, Eye, Repeat, MessageSquare } from "lucide-react";
+import { LogOut, Settings, Bell, Check, Sparkles, Trash2, Eye, Repeat, MessageSquare, Plug } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useState, useRef, useEffect, type TouchEvent } from "react";
 import type { AppNotification, SubjectStat, SubjectWithTasks } from "../types";
@@ -23,6 +23,9 @@ interface SidebarProps {
     showRoutines: boolean;
     onOpenRoutines: () => void;
     onGoHome: () => void;
+    // Opens the "use RedCheck from your AI" guide. Without it (no MCP URL
+    // configured) the entry isn't shown.
+    onOpenConnectAi?: () => void;
     mobileOpen: boolean;
     onCloseMobile: () => void;
     onOpenMobile: () => void;
@@ -64,6 +67,7 @@ const translations = {
         viewLastPlan: "Ver plan de hoy",
         trash: "Papelera",
         routines: "Mis rutinas",
+        connectAi: "Conectar con IA",
         settings: "Ajustes",
         logout: "Cerrar sesión"
     },
@@ -88,6 +92,7 @@ const translations = {
         viewLastPlan: "View today's plan",
         trash: "Trash",
         routines: "My routines",
+        connectAi: "Connect AI",
         settings: "Settings",
         logout: "Log out"
     }
@@ -110,6 +115,7 @@ export const Sidebar = ({
     showRoutines,
     onOpenRoutines,
     onGoHome,
+    onOpenConnectAi,
     mobileOpen,
     onCloseMobile,
     onOpenMobile,
@@ -518,6 +524,23 @@ export const Sidebar = ({
                         </span>
                     </div>
                 </button>
+
+                {onOpenConnectAi && (
+                    <button
+                        onClick={() => { onOpenConnectAi(); onCloseMobile(); }}
+                        className="flex items-center p-2 rounded-xl text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-800 transition-all active:scale-95 w-full"
+                        title={t.connectAi}
+                    >
+                        <div className="flex items-center justify-center shrink-0 w-6 h-6">
+                            <Plug size={20} />
+                        </div>
+                        <div className={`flex items-center overflow-hidden transition-all duration-300 ease-in-out ${expanded ? "w-[120px] opacity-100" : "w-0 opacity-0"}`}>
+                            <span className="text-sm font-medium whitespace-nowrap ml-3">
+                                {t.connectAi}
+                            </span>
+                        </div>
+                    </button>
+                )}
 
                 <button onClick={() => { onOpenSettings(); onCloseMobile(); }} className="flex items-center p-2 rounded-xl text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-800 transition-all active:scale-95 w-full" title={t.settings}>
                     <div className="flex items-center justify-center shrink-0 w-6 h-6">
