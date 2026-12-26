@@ -1,6 +1,6 @@
 import { Pencil, Archive, X, Plus, Repeat } from "lucide-react";
 import { TaskItem } from "./TaskItem";
-import { RecurrenceFieldset } from "./RecurrenceFieldset";
+import { RecurrenceFieldset } from "../components/RecurrenceFieldset";
 import { Suspense, lazy, useId, useRef, useState, memo } from "react";
 import type { SubjectWithTasks, TaskPriority } from "../types";
 import { useLanguage } from "../context/LanguageContext"; // <-- We import the context
@@ -18,7 +18,7 @@ const LONG_PRESS_MS = 500;
 const LONG_PRESS_MOVE_THRESHOLD_PX = 10;
 
 // Only needed once the user opens the recurring-routines modal for a subject.
-const RecurringTasksModal = lazy(() => import("./RecurringTasksModal").then(m => ({ default: m.RecurringTasksModal })));
+const RecurringTasksModal = lazy(() => import("../components/RecurringTasksModal").then(m => ({ default: m.RecurringTasksModal })));
 
 interface SubjectSectionProps {
     subject: SubjectWithTasks;

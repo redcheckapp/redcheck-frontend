@@ -1,7 +1,7 @@
 import { memo, useId, useRef } from "react";
 import { Pencil, X, Type, AlignLeft, Clock3, Flag, Check, Trash2 } from "lucide-react";
 import type { SubjectWithTasks, TaskPriority } from "../types";
-import { AnimatedVisibility } from "./AnimatedVisibility";
+import { AnimatedVisibility } from "../components/AnimatedVisibility";
 import { useLanguage } from "../context/LanguageContext";
 import { getPriorityColor } from "../utils/priorityColors";
 import { triggerHapticFeedback } from "../utils/feedback";
