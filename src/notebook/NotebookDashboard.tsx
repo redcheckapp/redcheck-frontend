@@ -12,7 +12,7 @@ import { NotebookCalendar } from "./NotebookCalendar";
 import { NotebookIndex } from "./NotebookIndex";
 import { SkeletonPage } from "./NotebookSkeleton";
 import { OrderTabs, type ListOrder } from "./OrderTabs";
-import { iconButton, outlineButton, QUIET, RULE, strongButton } from "./styles";
+import { iconButton, NO_SCROLLBAR, outlineButton, QUIET, RULE, strongButton } from "./styles";
 import { TaskList } from "./TaskList";
 import { useText } from "./text";
 import { useSteadyList } from "./useSteadyList";
@@ -174,7 +174,7 @@ export const NotebookDashboard = ({ dashboard: d }: { dashboard: Dashboard }) =>
                         onTouchMove={d.handleTasksPanelTouchMove}
                         onTouchEnd={d.handleTasksPanelTouchEnd}
                         onTouchCancel={d.handleTasksPanelTouchEnd}
-                        className="relative flex-1 min-h-0 overflow-y-auto overscroll-y-contain [scrollbar-width:thin]"
+                        className={`relative flex-1 min-h-0 overflow-y-auto overscroll-y-contain ${NO_SCROLLBAR}`}
                     >
                         <div
                             aria-hidden="true"
@@ -209,8 +209,8 @@ export const NotebookDashboard = ({ dashboard: d }: { dashboard: Dashboard }) =>
                 </section>
 
                 {isPhone
-                    ? d.mobileView === "performance" && <section aria-label={t.progress} className="flex-1 min-w-0 overflow-y-auto p-4"><Margin dashboard={d} /></section>
-                    : !d.showCalendar && isWide && <aside aria-label={t.progress} className={`w-[280px] shrink-0 overflow-y-auto px-6 py-16 border-l ${RULE}`}><Margin dashboard={d} /></aside>}
+                    ? d.mobileView === "performance" && <section aria-label={t.progress} className={`flex-1 min-w-0 overflow-y-auto ${NO_SCROLLBAR} p-4`}><Margin dashboard={d} /></section>
+                    : !d.showCalendar && isWide && <aside aria-label={t.progress} className={`w-[280px] shrink-0 overflow-y-auto ${NO_SCROLLBAR} px-6 py-16 border-l ${RULE}`}><Margin dashboard={d} /></aside>}
             </main>
 
             {isPhone && (

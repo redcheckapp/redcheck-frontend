@@ -1,8 +1,27 @@
-// The few looks Cuaderno repeats. Colors are the tokens of index.css and
-// nothing else; rules at 12%, quiet text at 64%, radius 3px.
+import type { Urgency } from "../utils/deadlines";
+
+// The few looks Cuaderno repeats. Colors are the tokens of index.css, except
+// for urgency and priority; rules at 12%, quiet text at 64%, radius 3px.
 
 export const RULE = "border-mesa/12 dark:border-papel/12";
 export const QUIET = "text-mesa/64 dark:text-papel/64";
+
+// How close a deadline is, with Legacy's colors. They are what tells the person
+// what to do first, so they are the only loud thing in a row.
+const label = "inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[3px] font-semibold leading-5";
+export const URGENCY_LABEL: Record<Urgency, string> = {
+    overdue: `${label} bg-boli text-papel`,
+    today: `${label} bg-red-100 text-red-900 dark:bg-red-900/40 dark:text-red-300`,
+    tomorrow: `${label} bg-yellow-100 text-yellow-900 dark:bg-yellow-900/40 dark:text-yellow-300`,
+    dayAfter: `${label} bg-green-100 text-green-900 dark:bg-green-900/40 dark:text-green-300`,
+    later: "leading-5 py-0.5",
+};
+export const PRIORITY_LABEL = {
+    HIGH: `${label} bg-orange-100 text-orange-900 dark:bg-orange-900/40 dark:text-orange-300`,
+    LOW: `${label} bg-mesa/8 dark:bg-papel/10`,
+};
+
+export const NO_SCROLLBAR = "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 
 // One rule between tasks and one under each group's heading. Lines anywhere
 // else, such as under every line of text, saturate the page.
