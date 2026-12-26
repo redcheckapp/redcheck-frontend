@@ -13,7 +13,7 @@ import { parseIsoDate, toIsoDate, todayIso } from "../utils/dayHistory";
 import { DEFAULT_EVENT_COLOR } from "../utils/eventCategoryColors";
 import { getSubjectColor } from "../utils/subjectColors";
 import { CheckMark } from "./CheckMark";
-import { floating, iconButton, outlineButton, QUIET, RULE } from "./styles";
+import { floating, iconButton, NO_SCROLLBAR, outlineButton, QUIET, RULE } from "./styles";
 import { useText } from "./text";
 
 type NotebookCalendarProps = Omit<CalendarOptions, "messages" | "emptyDayToTop"> & { heatmapEnabled: boolean };
@@ -172,7 +172,6 @@ export const NotebookCalendar = memo(({ heatmapEnabled, ...options }: NotebookCa
         onDrop: (e: React.DragEvent<HTMLDivElement>) => handleDayCellDrop(e, date),
     });
     const dropTarget = "ring-2 ring-inset ring-mesa/48 dark:ring-papel/48";
-    const hiddenScroll = "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 
     const month = () => (
         <>
@@ -214,7 +213,7 @@ export const NotebookCalendar = memo(({ heatmapEnabled, ...options }: NotebookCa
                                 {addButton(date, onHover)}
                             </div>
                             {lanes > 0 && <div style={{ height: `${lanes * 1.4}rem` }} className="shrink-0" />}
-                            <div className={`flex-1 min-h-0 flex flex-col gap-0.5 pt-0.5 overflow-y-auto ${hiddenScroll}`}>
+                            <div className={`flex-1 min-h-0 flex flex-col gap-0.5 pt-0.5 overflow-y-auto ${NO_SCROLLBAR}`}>
                                 {shownTasks.map(task => taskChip(task, { bar: true }))}
                                 {shownEvents.map(event => eventChip(event, { bar: true }))}
                                 {rest > 0 && (
@@ -273,7 +272,7 @@ export const NotebookCalendar = memo(({ heatmapEnabled, ...options }: NotebookCa
                         <div
                             key={i}
                             {...dayCell(date, key)}
-                            className={`group min-w-0 flex flex-col gap-1 p-1 cursor-pointer overflow-y-auto ${hiddenScroll} hover:bg-mesa/4 dark:hover:bg-papel/6 ${RULE} ${i < 6 ? "border-r" : ""} ${heat(date)} ${dragOverKey === key ? dropTarget : ""}`}
+                            className={`group min-w-0 flex flex-col gap-1 p-1 cursor-pointer overflow-y-auto ${NO_SCROLLBAR} hover:bg-mesa/4 dark:hover:bg-papel/6 ${RULE} ${i < 6 ? "border-r" : ""} ${heat(date)} ${dragOverKey === key ? dropTarget : ""}`}
                         >
                             {dayEvents.slice(0, WEEK_CELL_TASK_LIMIT).map(event => eventChip(event, { showTime: true }))}
                             {tasks.slice(0, WEEK_CELL_TASK_LIMIT).map(task => taskChip(task, { showTime: true }))}
@@ -294,7 +293,7 @@ export const NotebookCalendar = memo(({ heatmapEnabled, ...options }: NotebookCa
                     onDragOver={(e) => handleDropZoneDragOver(e, "allday")}
                     onDragLeave={() => handleDropZoneDragLeave("allday")}
                     onDrop={handleAllDayDrop}
-                    className={`shrink-0 max-h-[30%] overflow-y-auto flex gap-3 px-3 py-2 border-b ${RULE} ${dragOverKey === "allday" ? dropTarget : ""}`}
+                    className={`shrink-0 max-h-[30%] overflow-y-auto ${NO_SCROLLBAR} flex gap-3 px-3 py-2 border-b ${RULE} ${dragOverKey === "allday" ? dropTarget : ""}`}
                 >
                     <span className={`shrink-0 text-xs leading-6 ${QUIET}`}>{t.allDay}</span>
                     <div className="flex-1 min-w-0 flex flex-col gap-1">
@@ -304,7 +303,7 @@ export const NotebookCalendar = memo(({ heatmapEnabled, ...options }: NotebookCa
                 </div>
             )}
             {/* One scroller for both columns, so hours and tasks can't drift. */}
-            <div ref={dayScrollRef} className="flex-1 min-h-0 flex overflow-y-auto">
+            <div ref={dayScrollRef} className={`flex-1 min-h-0 flex overflow-y-auto ${NO_SCROLLBAR}`}>
                 <div className={`w-14 shrink-0 self-start py-3 border-r ${RULE}`}>
                     {DAY_VIEW_HOURS.map(hour => (
                         <div key={hour} className={`h-20 flex justify-end pr-2 text-xs tabular-nums ${QUIET}`}>
@@ -364,7 +363,7 @@ export const NotebookCalendar = memo(({ heatmapEnabled, ...options }: NotebookCa
                                     onDragOver={(e) => handleDropZoneDragOver(e, key)}
                                     onDragLeave={() => handleDropZoneDragLeave(key)}
                                     onDrop={(e) => handleHourRowDrop(e, hour)}
-                                    className={`group relative h-20 flex items-center gap-1 overflow-y-auto ${hiddenScroll} ${dragOverKey === key ? dropTarget : ""}`}
+                                    className={`group relative h-20 flex items-center gap-1 overflow-y-auto ${NO_SCROLLBAR} ${dragOverKey === key ? dropTarget : ""}`}
                                 >
                                     <div className="flex-1 min-w-0 flex flex-col gap-0.5">
                                         {(timedTasksByHour[hour] ?? []).map(task => taskChip(task, { check: true, showTime: true }))}

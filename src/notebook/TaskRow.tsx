@@ -3,10 +3,10 @@ import { Check, Flag, Pencil, Trash2 } from "lucide-react";
 import { useLongPress } from "../hooks/useLongPress";
 import { useSwipeActions } from "../hooks/useSwipeActions";
 import type { TaskResponse } from "../types";
-import { describeDeadline } from "../utils/deadlines";
+import { deadlineUrgency, describeDeadline } from "../utils/deadlines";
 import { CheckMark } from "./CheckMark";
 import { PlanNumber } from "./PlanNumber";
-import { iconButton, QUIET, selected } from "./styles";
+import { iconButton, PRIORITY_LABEL, QUIET, selected, URGENCY_LABEL } from "./styles";
 import { useText } from "./text";
 
 export interface TaskRowProps {
@@ -33,25 +33,26 @@ export interface TaskRowProps {
 
 const TaskMeta = ({ task, className }: { task: TaskResponse; className: string }) => {
     const { t, locale } = useText();
-    const isLate = task.overdue && !task.completed;
-    const hasPriority = !task.completed && task.priority !== "MEDIUM";
-    if (!task.deadline && !hasPriority) return null;
+    // Nothing is urgent once it is done, and medium is what nobody chose.
+    const priority = task.completed || task.priority === "MEDIUM" ? null : task.priority;
+    if (!task.deadline && !priority) return null;
+
+    const now = new Date();
+    const urgency = !task.deadline || task.completed ? "later" : task.overdue ? "overdue" : deadlineUrgency(task.deadline, now);
 
     return (
-        <p className={`flex flex-wrap gap-x-3 text-sm ${className} ${QUIET}`}>
-            {task.deadline && (isLate ? (
-                // Boli is too dark to read on mesa, so there only the mark is red.
-                <span className="font-semibold text-boli dark:text-papel">
-                    <span aria-hidden="true" className="inline-block w-[3px] h-[0.9em] mr-1.5 align-[-0.1em] bg-boli" />
-                    {t.overdueSince} {new Date(task.deadline).toLocaleDateString(locale, { day: "numeric", month: "short" })}
+        <p className={`flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm ${className} ${QUIET}`}>
+            {task.deadline && (
+                <span className={URGENCY_LABEL[urgency]}>
+                    {urgency === "overdue"
+                        ? `${t.overdueSince} ${new Date(task.deadline).toLocaleDateString(locale, { day: "numeric", month: "short" })}`
+                        : describeDeadline(task.deadline, now, t, locale)}
                 </span>
-            ) : (
-                <span>{describeDeadline(task.deadline, new Date(), t, locale)}</span>
-            ))}
-            {hasPriority && (
-                <span className={task.priority === "HIGH" ? "text-boli dark:text-papel" : ""}>
-                    {task.priority === "HIGH" && <Flag size={13} fill="currentColor" aria-hidden="true" className="inline mr-1 -mt-0.5 text-boli" />}
-                    {task.priority === "HIGH" ? t.highPriority : t.lowPriority}
+            )}
+            {priority && (
+                <span className={PRIORITY_LABEL[priority]}>
+                    {priority === "HIGH" && <Flag size={13} fill="currentColor" aria-hidden="true" className="shrink-0" />}
+                    {priority === "HIGH" ? t.highPriority : t.lowPriority}
                 </span>
             )}
         </p>
@@ -146,7 +147,7 @@ export const TaskRow = ({
                                 )}
                                 {reason && !task.completed && <p className={`text-sm break-words leading-5 ${QUIET}`}>{reason}</p>}
                             </div>
-                            <TaskMeta task={task} className={roomy ? "leading-5 md:leading-7 md:shrink-0 md:justify-end md:max-w-[45%]" : "leading-5"} />
+                            <TaskMeta task={task} className={roomy ? "max-md:mt-1 md:self-start md:min-h-7 md:shrink-0 md:justify-end md:max-w-[45%]" : "mt-0.5"} />
                         </div>
 
                         {/* Mouse only; on touch, holding a task and the toolbar do this. */}

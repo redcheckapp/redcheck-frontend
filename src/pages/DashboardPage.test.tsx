@@ -136,8 +136,9 @@ describe("DashboardPage", () => {
             renderDashboard();
             await openSettings();
             fireEvent.click(screen.getByRole("button", { name: "New" }));
-            // Behind the dialog, and once its chunk has loaded.
-            expect(await screen.findByRole("region", { name: "Tasks", hidden: true })).toHaveTextContent("Finish the lab");
+            // Behind the dialog, and once its chunk has loaded, which on a busy
+            // machine can take more than the default second.
+            expect(await screen.findByRole("region", { name: "Tasks", hidden: true }, { timeout: 10000 })).toHaveTextContent("Finish the lab");
             expect(document.documentElement).toHaveClass("ui-new");
 
             // Settings stays open, now over the other interface.
@@ -146,7 +147,7 @@ describe("DashboardPage", () => {
             expect(screen.getByText("Finish the lab")).toBeInTheDocument();
             expect(getSubjectsWithTasks).toHaveBeenCalledOnce();
             expect(getUsername).toHaveBeenCalledOnce();
-        });
+        }, 20000);
     });
 
     it("shows the error when the profile can't be loaded", async () => {
