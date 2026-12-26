@@ -260,11 +260,9 @@ html.ui-new {
 /* 3f. Cuaderno (src/notebook/). */
 .rc-notebook {
   --rc-rule: rgb(11 17 32 / 0.12);
-  --rc-paper-rule: rgb(11 17 32 / 0.08);
 }
 .dark .rc-notebook {
   --rc-rule: rgb(255 255 255 / 0.12);
-  --rc-paper-rule: rgb(255 255 255 / 0.09);
 }
 .rc-notebook :focus-visible {
   outline: 2px solid currentColor;
@@ -275,22 +273,6 @@ html.ui-new {
 .rc-notebook .rc-row :focus-visible {
   outline-offset: -2px;
 }
-
-/* Ruled paper that follows the font size. It goes on each block of text and
-   not on the page, so every block starts its own rules and a form in between
-   can't push the text off them. A block has to be a whole number of
-   --rc-line tall, which leading-(--rc-line) gives for free. */
-.rc-ruled {
-  background-image: linear-gradient(
-    to bottom,
-    transparent calc(var(--rc-line) * 0.75),
-    var(--rc-paper-rule) calc(var(--rc-line) * 0.75),
-    var(--rc-paper-rule) calc(var(--rc-line) * 0.75 + 1px),
-    transparent calc(var(--rc-line) * 0.75 + 1px)
-  );
-  background-size: 100% var(--rc-line);
-}
-.rc-notebook { --rc-line: calc(2rem * var(--rc-font-scale, 1)); }
 
 /* The hour lines of Day view. From the content box, or they start above the
    first hour because of the column's padding. */

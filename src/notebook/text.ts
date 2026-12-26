@@ -6,6 +6,7 @@ const translations = {
         // Index
         index: "Índice",
         today: "Hoy",
+        goToday: "ir a las tareas de hoy",
         routines: "Rutinas",
         notes: "Notas",
         trash: "Papelera",
@@ -97,6 +98,7 @@ const translations = {
     en: {
         index: "Index",
         today: "Today",
+        goToday: "go to today's tasks",
         routines: "Routines",
         notes: "Notes",
         trash: "Trash",

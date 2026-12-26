@@ -4,7 +4,13 @@
 export const RULE = "border-mesa/12 dark:border-papel/12";
 export const QUIET = "text-mesa/64 dark:text-papel/64";
 
-const button = "inline-flex items-center justify-center gap-2 min-h-11 md:min-h-9 px-3 rounded-[3px] text-sm font-semibold whitespace-nowrap transition-colors disabled:opacity-40 disabled:pointer-events-none";
+// One rule between tasks and one under each group's heading. Lines anywhere
+// else, such as under every line of text, saturate the page.
+export const DIVIDED = "divide-y divide-mesa/12 dark:divide-papel/12";
+export const groupGap = (roomy: boolean) => (roomy ? "h-8" : "h-4");
+export const groupHeading = (roomy: boolean) => `font-bold border-b ${RULE} ${roomy ? "pb-1 text-xl leading-8" : "py-1 text-base leading-7"}`;
+
+const button ="inline-flex items-center justify-center gap-2 min-h-11 md:min-h-9 px-3 rounded-[3px] text-sm font-semibold whitespace-nowrap transition-colors disabled:opacity-40 disabled:pointer-events-none";
 
 // Red, for the one main action of a form or an empty state.
 export const primaryButton = `${button} bg-boli text-papel hover:bg-boli/88`;

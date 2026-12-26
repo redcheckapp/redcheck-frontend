@@ -6,7 +6,7 @@ import { toDatetimeLocal } from "../utils/deadlines";
 import { ListTools, SearchBox } from "./ListTools";
 import type { ListOrder } from "./OrderTabs";
 import { PlanList } from "./PlanList";
-import { iconButton, outlineButton, QUIET, RULE } from "./styles";
+import { DIVIDED, groupGap, groupHeading, iconButton, outlineButton, QUIET, RULE } from "./styles";
 import { SubjectBlock } from "./SubjectBlock";
 import { SubjectForm, TaskForm } from "./TaskForm";
 import { TaskRow } from "./TaskRow";
@@ -101,9 +101,9 @@ export const TaskList = ({ dashboard: d, order, roomy }: TaskListProps) => {
                 <>
                     {overdue.length > 0 && (
                         <section aria-label={t.overdue}>
-                            <div className={roomy ? "rc-ruled h-(--rc-line)" : "h-4"} />
-                            <h2 className={`font-bold ${roomy ? "rc-ruled text-xl leading-(--rc-line)" : `text-base leading-7 py-1 border-b ${RULE}`}`}>{t.overdue}</h2>
-                            <ul className={roomy ? "" : "divide-y divide-mesa/12 dark:divide-papel/12"}>
+                            <div className={groupGap(roomy)} />
+                            <h2 className={groupHeading(roomy)}>{t.overdue}</h2>
+                            <ul className={DIVIDED}>
                                 {overdue.map(({ subject, task }) => renderTask(task, subject.id, { subjectName: subject.name }))}
                             </ul>
                         </section>

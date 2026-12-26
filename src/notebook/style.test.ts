@@ -14,6 +14,11 @@ describe("the two interfaces", () => {
         expect(matching(legacy, /["'][^"']*\/notebook\//)).toEqual([]);
     });
 
+    // One rule per task; a line under every line of text saturated the page.
+    it("leave no ruled paper in Cuaderno", () => {
+        expect(matching(notebook, /rc-ruled|--rc-line|--rc-paper-rule/)).toEqual([]);
+    });
+
     it("keep Legacy's look out of Cuaderno", () => {
         expect(matching(notebook, /\brounded-2xl\b|\buppercase\b|\bbg-gradient|\bgray-/)).toEqual([]);
     });
