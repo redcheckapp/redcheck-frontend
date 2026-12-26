@@ -4,6 +4,8 @@ import { useTheme } from "../context/ThemeContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useAccessibility, type ColorblindMode } from "../context/AccessibilityContext";
 import { useCheckboxStyle, type CheckboxStyle, type CheckboxIcon } from "../context/CheckboxStyleContext";
+import { useUiPreferences } from "../context/UiPreferencesContext";
+import { canChooseUi } from "../utils/uiRelease";
 import { checkboxShapeClass } from "../utils/checkboxShapes";
 import { CHECKBOX_ICON_COMPONENTS } from "../utils/checkboxIcons";
 import { ModalOverlay } from "./ModalOverlay";
@@ -48,6 +50,9 @@ const translations = {
         aliasDesc: "Cómo te saluda el panel. Cámbialo cuando quieras.",
         aliasDemoDesc: "En la cuenta demo no se puede cambiar el alias.",
         appearance: "Apariencia",
+        interface: "Interfaz",
+        interfaceDesc: "Elige entre la interfaz nueva y la de siempre",
+        interfaceNew: "Nueva",
         darkMode: "Modo Oscuro",
         themeDesc: "Ajustar el tema visual",
         ttTheme: "Cambiar tema",
@@ -120,6 +125,9 @@ const translations = {
         aliasDesc: "How the dashboard greets you. Change it any time.",
         aliasDemoDesc: "The demo account's alias can't be changed.",
         appearance: "Appearance",
+        interface: "Interface",
+        interfaceDesc: "Choose between the new interface and the usual one",
+        interfaceNew: "New",
         darkMode: "Dark Mode",
         themeDesc: "Adjust visual theme",
         ttTheme: "Toggle theme",
@@ -227,6 +235,7 @@ export const SettingsModal = ({ isOpen, onClose, handleDeleteAccount, userEmail,
     const { language, toggleLanguage } = useLanguage(); // We extract the language and the toggle function
     const { colorblindMode, setColorblindMode, fontSize, setFontSize } = useAccessibility();
     const { checkboxStyle, setCheckboxStyle, checkboxIcon, setCheckboxIcon } = useCheckboxStyle();
+    const { uiStyle, setUiStyle } = useUiPreferences();
     const t = translations[language as keyof typeof translations];
 
     // Shared demo-account check — gates both the password row and the
@@ -340,6 +349,24 @@ export const SettingsModal = ({ isOpen, onClose, handleDeleteAccount, userEmail,
                                 {language === 'es' ? '🇪🇸' : '🇬🇧'}
                             </button>
                         </div>
+
+                        {/* In both interfaces, so there is always a way back. */}
+                        {canChooseUi(isAdmin) && (
+                            <div className="flex flex-col gap-2 p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/50 transition-colors">
+                                <div>
+                                    <p className="text-sm font-medium text-gray-700 dark:text-gray-200">{t.interface}</p>
+                                    <p className="text-xs text-gray-500 dark:text-gray-500 mt-0.5">{t.interfaceDesc}</p>
+                                </div>
+                                <div className="grid grid-cols-2 gap-2 mt-1" role="group" aria-label={t.interface}>
+                                    <button type="button" onClick={() => setUiStyle("NEW")} aria-pressed={uiStyle === "NEW"} className={chipClass(uiStyle === "NEW")}>
+                                        {t.interfaceNew}
+                                    </button>
+                                    <button type="button" onClick={() => setUiStyle("LEGACY")} aria-pressed={uiStyle === "LEGACY"} className={chipClass(uiStyle === "LEGACY")}>
+                                        Legacy
+                                    </button>
+                                </div>
+                            </div>
+                        )}
 
                         {/* Dark mode toggle (Original) */}
                         <div className="flex justify-between items-center p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/50 transition-colors">

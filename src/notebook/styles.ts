@@ -1,0 +1,23 @@
+// The few looks Cuaderno repeats. Colors are the tokens of index.css and
+// nothing else; rules at 12%, quiet text at 64%, radius 3px.
+
+export const RULE = "border-mesa/12 dark:border-papel/12";
+export const QUIET = "text-mesa/64 dark:text-papel/64";
+
+const button = "inline-flex items-center justify-center gap-2 min-h-11 md:min-h-9 px-3 rounded-[3px] text-sm font-semibold whitespace-nowrap transition-colors disabled:opacity-40 disabled:pointer-events-none";
+
+// Red, for the one main action of a form or an empty state.
+export const primaryButton = `${button} bg-boli text-papel hover:bg-boli/88`;
+export const strongButton = `${button} bg-mesa text-papel dark:bg-papel dark:text-mesa hover:bg-mesa/88 dark:hover:bg-papel/88`;
+export const outlineButton = `${button} border border-mesa/24 dark:border-papel/24 hover:bg-mesa/6 dark:hover:bg-papel/8`;
+export const quietButton = `${button} ${QUIET} hover:text-mesa dark:hover:text-papel hover:bg-mesa/6 dark:hover:bg-papel/8`;
+
+export const iconButton = `inline-flex items-center justify-center shrink-0 w-11 h-11 md:w-8 md:h-8 rounded-[3px] ${QUIET} hover:text-mesa dark:hover:text-papel hover:bg-mesa/6 dark:hover:bg-papel/8 transition-colors`;
+
+export const field = "w-full min-h-11 md:min-h-10 px-3 rounded-[3px] border border-mesa/24 dark:border-papel/24 bg-papel dark:bg-mesa text-base [color-scheme:light] dark:[color-scheme:dark] disabled:opacity-50";
+
+// Menus and other things that really float.
+export const floating = `rounded-[4px] border ${RULE} bg-papel dark:bg-carpeta text-mesa dark:text-papel shadow-xl`;
+
+// The text color at 8%, with a border that takes no space.
+export const selected = "bg-mesa/8 dark:bg-papel/8 ring-1 ring-inset ring-mesa/32 dark:ring-papel/32";
