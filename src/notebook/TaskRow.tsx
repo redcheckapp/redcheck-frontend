@@ -11,7 +11,7 @@ import { useText } from "./text";
 
 export interface TaskRowProps {
     task: TaskResponse;
-    // Focus Mode and phones; larger text on ruled paper.
+    // Focus Mode and phones; larger text and more room.
     roomy: boolean;
     // Said under the title when the row isn't under its subject.
     subjectName?: string;
@@ -80,7 +80,6 @@ export const TaskRow = ({
         disabled: isSelecting,
     });
 
-    const line = roomy ? "leading-(--rc-line)" : "leading-5";
     const checkLabel = isSelecting ? t.selectTask : task.completed ? t.markPending : t.markDone;
 
     return (
@@ -109,7 +108,7 @@ export const TaskRow = ({
                         onTouchEnd={() => { longPress.onTouchEnd(); swipe.onTouchEnd(); }}
                         onTouchCancel={() => { longPress.onTouchCancel(); swipe.onTouchCancel(); }}
                         className={`group relative flex touch-pan-y bg-papel dark:bg-mesa no-hover:select-none no-hover:[-webkit-touch-callout:none] ${
-                            roomy ? "rc-ruled max-md:min-h-[calc(var(--rc-line)*2)]" : "py-2"
+                            roomy ? "py-2.5" : "py-2"
                         } ${isSelecting ? "cursor-pointer" : ""}`}
                     >
                         {isSelecting && isSelected && <div aria-hidden="true" className={`absolute inset-0 pointer-events-none ${selected}`} />}
@@ -122,36 +121,37 @@ export const TaskRow = ({
                             title={checkLabel}
                             // While selecting, the click goes up to the row.
                             onClick={() => { if (!isSelecting) onToggle(); }}
-                            className="shrink-0 self-stretch flex items-start justify-start w-11 md:w-9"
+                            // Over the row's padding, so a short row is still 44px to the finger.
+                            className={`shrink-0 self-stretch flex items-start justify-start w-11 md:w-9 ${roomy ? "-my-2.5 py-2.5" : ""}`}
                         >
-                            <span className={`flex items-center ${roomy ? "h-(--rc-line)" : "h-6"}`}>
+                            <span className={`flex items-center ${roomy ? "h-7" : "h-6"}`}>
                                 <CheckMark checked={isSelecting ? isSelected : task.completed} tone={isSelecting ? "selected" : "done"} />
                             </span>
                         </button>
 
                         {number !== undefined && (
-                            <span className={`shrink-0 flex items-center justify-start pr-3 ${roomy ? "h-(--rc-line) text-lg" : "h-6 text-base"}`}>
+                            <span className={`shrink-0 flex items-center justify-start pr-3 ${roomy ? "h-7 text-lg" : "h-6 text-base"}`}>
                                 <PlanNumber value={number} />
                             </span>
                         )}
 
                         <div className={`flex-1 min-w-0 ${roomy ? "md:flex md:gap-6" : ""}`}>
                             <div className="flex-1 min-w-0">
-                                <p className={`break-words transition-colors duration-300 ${draws ? "delay-300" : ""} ${roomy ? "text-lg leading-(--rc-line)" : "text-base leading-6"} ${task.completed ? QUIET : ""}`}>
+                                <p className={`break-words transition-colors duration-300 ${draws ? "delay-300" : ""} ${roomy ? "text-lg leading-7" : "text-base leading-6"} ${task.completed ? QUIET : ""}`}>
                                     <span className={task.completed ? `pen-strike ${draws ? "pen-strike-draw" : ""}` : ""}>{task.title}</span>
                                 </p>
-                                {subjectName && <p className={`text-sm font-semibold break-words ${line} ${QUIET}`}>{subjectName}</p>}
+                                {subjectName && <p className={`text-sm font-semibold break-words leading-5 ${QUIET}`}>{subjectName}</p>}
                                 {task.description && !task.completed && (
-                                    <p className={`text-sm ${line} ${QUIET} ${roomy ? "break-words" : "truncate"}`}>{task.description}</p>
+                                    <p className={`text-sm leading-5 ${QUIET} ${roomy ? "break-words" : "truncate"}`}>{task.description}</p>
                                 )}
-                                {reason && !task.completed && <p className={`text-sm break-words ${line} ${QUIET}`}>{reason}</p>}
+                                {reason && !task.completed && <p className={`text-sm break-words leading-5 ${QUIET}`}>{reason}</p>}
                             </div>
-                            <TaskMeta task={task} className={roomy ? `${line} md:shrink-0 md:justify-end md:max-w-[45%]` : line} />
+                            <TaskMeta task={task} className={roomy ? "leading-5 md:leading-7 md:shrink-0 md:justify-end md:max-w-[45%]" : "leading-5"} />
                         </div>
 
                         {/* Mouse only; on touch, holding a task and the toolbar do this. */}
                         {!isSelecting && (
-                            <div className={`absolute right-0 hidden can-hover:flex opacity-0 group-hover:opacity-100 focus-within:opacity-100 bg-papel dark:bg-mesa pl-2 ${roomy ? "top-0" : "top-1"}`}>
+                            <div className={`absolute right-0 hidden can-hover:flex opacity-0 group-hover:opacity-100 focus-within:opacity-100 bg-papel dark:bg-mesa pl-2 ${roomy ? "top-2" : "top-1"}`}>
                                 <button type="button" onClick={onEdit} title={t.editTask} aria-label={`${t.editTask}, ${task.title}`} className={iconButton}>
                                     <Pencil size={16} />
                                 </button>

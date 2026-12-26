@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bell, ChevronsLeft, ChevronsRight, ListChecks, LogOut, NotebookPen, Plug, Repeat, Settings, Trash2, X, type LucideIcon } from "lucide-react";
+import { Bell, Check, ChevronsLeft, ChevronsRight, ListChecks, LogOut, NotebookPen, Plug, Repeat, Settings, Trash2, X, type LucideIcon } from "lucide-react";
 import { markNotificationRead } from "../api/notificationApi";
-import { PenCheck } from "../components/PenCheck";
 import type { Dashboard } from "../hooks/useDashboard";
 import { floating, iconButton, QUIET, RULE } from "./styles";
 import { useText } from "./text";
@@ -127,9 +126,20 @@ export const NotebookIndex = ({ dashboard: d, isPhone, expanded, onToggleExpande
 
     const content = (
         <>
-            <div className={`flex items-center gap-2 pb-4 ${showLabels ? "pl-2" : "flex-col"}`}>
-                <PenCheck className="w-7 shrink-0" />
-                {showLabels && <span className="flex-1 text-lg font-bold">RedCheck</span>}
+            <div className={`flex items-center pb-4 ${showLabels ? "justify-between" : "flex-col gap-2"}`}>
+                {/* The logo keeps its size whatever the font size, or it wouldn't fit beside the bell. */}
+                <button
+                    type="button"
+                    onClick={() => { goToday(); close(); }}
+                    title={t.goToday}
+                    aria-label={`RedCheck, ${t.goToday}`}
+                    className={`flex items-center gap-2 rounded-[3px] ${isPhone ? "h-11 mr-auto" : "h-9"}`}
+                >
+                    <span className="shrink-0 w-8 h-8 rounded-[9px] flex items-center justify-center bg-boli text-papel">
+                        <Check size={20} strokeWidth={4} aria-hidden="true" />
+                    </span>
+                    {showLabels && <span className={`font-extrabold tracking-tight leading-none ${isPhone ? "text-[22px]" : "text-[17px]"}`}>REDCHECK</span>}
+                </button>
                 <Notifications dashboard={d} planUnread={planUnread} onShowPlan={() => { onShowPlan(); close(); }} />
                 {isPhone && <button type="button" onClick={close} title={t.closeMenu} aria-label={t.closeMenu} className={iconButton}><X size={20} /></button>}
             </div>

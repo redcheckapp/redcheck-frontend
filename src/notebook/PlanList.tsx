@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import type { Dashboard } from "../hooks/useDashboard";
 import { orderByPlan, riskLevel, type PlanEntry } from "../utils/dailyPlan";
-import { outlineButton, primaryButton, QUIET, RULE } from "./styles";
+import { DIVIDED, groupGap, groupHeading, outlineButton, primaryButton, QUIET, RULE } from "./styles";
 import { useText } from "./text";
 
 interface PlanListProps {
@@ -37,7 +37,6 @@ export const PlanList = ({ dashboard: d, roomy, renderTask }: PlanListProps) => 
     const { inPlan, outside } = orderByPlan(d.subjects, plan);
     const shownInPlan = inPlan.filter(entry => visible.has(entry.task.id));
     const shownOutside = outside.filter(entry => visible.has(entry.task.id) && !(entry.task.completed && alreadyDone.has(entry.task.id)));
-    const divided = roomy ? "" : "divide-y divide-mesa/12 dark:divide-papel/12";
     const risk = riskLevel(plan.nivelRiesgo);
 
     return (
@@ -52,12 +51,12 @@ export const PlanList = ({ dashboard: d, roomy, renderTask }: PlanListProps) => 
                     ? <p role="status" className={`text-sm ${QUIET}`}>{t.planWorking}</p>
                     : <button type="button" onClick={d.handleGenerateAiPlan} disabled={d.totalPending === 0} className={`${outlineButton} mt-1`}>{t.askPlanAgain}</button>}
             </div>
-            <ol aria-label={t.byPlan} className={divided}>{shownInPlan.map(renderTask)}</ol>
+            <ol aria-label={t.byPlan} className={DIVIDED}>{shownInPlan.map(renderTask)}</ol>
             {shownOutside.length > 0 && (
                 <section aria-label={t.outsidePlan}>
-                    <div className={roomy ? "rc-ruled h-(--rc-line)" : "h-4"} />
-                    <h2 className={`font-bold ${roomy ? "rc-ruled text-xl leading-(--rc-line)" : `text-base leading-7 py-1 border-b ${RULE}`}`}>{t.outsidePlan}</h2>
-                    <ul className={divided}>{shownOutside.map(renderTask)}</ul>
+                    <div className={groupGap(roomy)} />
+                    <h2 className={groupHeading(roomy)}>{t.outsidePlan}</h2>
+                    <ul className={DIVIDED}>{shownOutside.map(renderTask)}</ul>
                 </section>
             )}
         </>
