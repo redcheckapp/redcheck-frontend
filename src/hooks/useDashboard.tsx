@@ -12,7 +12,8 @@ import { deleteUser, getUsername } from "../api/userApi";
 import { getUnreadFeedbackReplies } from "../api/notificationApi";
 import { addRecurringTask } from "../api/recurringTaskApi";
 import { DEFAULT_RECURRENCE_STATE, isRecurrenceStateValid, resolveFrequency, type RecurrenceState } from "../utils/recurrenceUtils";
-import { dailyAnalysis, pollForAnalysis } from "../api/smartCheckApi";
+import { dailyAnalysis, getTodaysAnalysis, pollForAnalysis } from "../api/smartCheckApi";
+import { parsePlan } from "../utils/dailyPlan";
 import { triggerHapticFeedback } from "../utils/feedback";
 import { getSubjectColor } from "../utils/subjectColors";
 import { useLanguage } from "../context/LanguageContext"; // <-- We import the context
@@ -841,6 +842,21 @@ export const useDashboard = () => {
             });
     };
 
+    // The plan the backend already has for today, so a reload doesn't lose it.
+    // Read once per visit and in silence; no plan and a failure look the same.
+    const todaysPlanReadRef = useRef(false);
+    const loadTodaysPlan = useCallback(async () => {
+        if (todaysPlanReadRef.current) return;
+        todaysPlanReadRef.current = true;
+        try {
+            const plan = parsePlan(await getTodaysAnalysis());
+            // One generated in the meantime is newer.
+            if (plan) setAiPlanData(current => current ?? plan);
+        } catch {
+            // No plan yet.
+        }
+    }, []);
+
     const handleOpenAiModal = () => {
         if (aiPlanData) {
             setIsAiModalOpen(true);
@@ -1621,6 +1637,7 @@ export const useDashboard = () => {
         t,
         loading,
         error,
+        clearError: () => setError(null),
         subjects,
         filteredSubjects,
         displaySubjects,
@@ -1741,6 +1758,7 @@ export const useDashboard = () => {
         aiNotificationReady,
         setAiNotificationReady,
         handleGenerateAiPlan,
+        loadTodaysPlan,
         handleOpenAiModal,
         feedbackReplies,
         setFeedbackReplies,

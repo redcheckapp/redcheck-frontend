@@ -257,6 +257,76 @@ html.ui-new {
   }
 }
 
+/* 3f. Cuaderno (src/notebook/). */
+.rc-notebook {
+  --rc-rule: rgb(11 17 32 / 0.12);
+  --rc-paper-rule: rgb(11 17 32 / 0.08);
+}
+.dark .rc-notebook {
+  --rc-rule: rgb(255 255 255 / 0.12);
+  --rc-paper-rule: rgb(255 255 255 / 0.09);
+}
+.rc-notebook :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* Rows clip what they contain, so the outline goes inside. */
+.rc-notebook .rc-row :focus-visible {
+  outline-offset: -2px;
+}
+
+/* Ruled paper that follows the font size. It goes on each block of text and
+   not on the page, so every block starts its own rules and a form in between
+   can't push the text off them. A block has to be a whole number of
+   --rc-line tall, which leading-(--rc-line) gives for free. */
+.rc-ruled {
+  background-image: linear-gradient(
+    to bottom,
+    transparent calc(var(--rc-line) * 0.75),
+    var(--rc-paper-rule) calc(var(--rc-line) * 0.75),
+    var(--rc-paper-rule) calc(var(--rc-line) * 0.75 + 1px),
+    transparent calc(var(--rc-line) * 0.75 + 1px)
+  );
+  background-size: 100% var(--rc-line);
+}
+.rc-notebook { --rc-line: calc(2rem * var(--rc-font-scale, 1)); }
+
+/* The hour lines of Day view. From the content box, or they start above the
+   first hour because of the column's padding. */
+.rc-hours {
+  background-image: linear-gradient(to bottom, var(--rc-rule) 1px, transparent 1px);
+  background-size: 100% 5rem;
+  background-origin: content-box;
+}
+
+/* The pen through a completed task. A background of the inline text, which the
+   browser slices line by line, so growing it from left to right follows the
+   text when it wraps. */
+.pen-strike {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M1 6.5C28 3.5 52 7 84 5.2S140 3 164 5.4S190 6.6 199 4' fill='none' stroke='%23cc2229' stroke-width='2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 0 58%;
+  background-size: 100% 0.5em;
+}
+@keyframes pen-strike {
+  from { background-size: 0% 0.5em; }
+  to { background-size: 100% 0.5em; }
+}
+.pen-strike-draw { animation: pen-strike 0.45s cubic-bezier(0.55, 0, 0.35, 1) both; }
+
+/* The heatmap is shared with Legacy, where its 9 to 11px labels stay. */
+.rc-heatmap [class*="text-["] {
+  font-size: calc(0.75rem * var(--rc-font-scale, 1));
+  color: inherit;
+}
+
+/* The calendar coming back from Focus Mode. */
+@keyframes rc-appear {
+  from { opacity: 0; }
+}
+.rc-appear { animation: rc-appear 0.3s ease-out; }
+
 /* 4. Respect the OS-level "reduce motion" preference app-wide. The app has
    no per-component check for this (every animate- and transition- class is
    unconditional), so this is a single catch-all override instead of
