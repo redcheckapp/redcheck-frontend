@@ -6,6 +6,7 @@ import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { AccessibilityProvider } from './context/AccessibilityContext';
 import { CheckboxStyleProvider } from './context/CheckboxStyleContext';
+import { UiPreferencesProvider } from './context/UiPreferencesContext';
 import { ConfirmProvider } from './context/ConfirmContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
@@ -111,9 +112,11 @@ const App = () => {
                 <ThemeProvider>
                     <AccessibilityProvider>
                         <CheckboxStyleProvider>
-                            <BrowserRouter>
-                                <AppShell />
-                            </BrowserRouter>
+                            <UiPreferencesProvider>
+                                <BrowserRouter>
+                                    <AppShell />
+                                </BrowserRouter>
+                            </UiPreferencesProvider>
                         </CheckboxStyleProvider>
                     </AccessibilityProvider>
                 </ThemeProvider>

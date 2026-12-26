@@ -120,6 +120,9 @@ export interface RecurringCalendarEventRequest {
     categoryId: number | null;
 }
 
+export type UiStyle = "NEW" | "LEGACY";
+export type UiLayout = "NOTEBOOK" | "CLASSIC";
+
 export interface UserResponse {
     username: string;
     alias: string;
@@ -128,6 +131,9 @@ export interface UserResponse {
     // Shows the developer dashboard entry point. Cosmetic only — the backend
     // enforces access to /admin/** on its own.
     isAdmin: boolean;
+    // null = never chose; missing = a backend from before these existed.
+    uiStyle?: UiStyle | null;
+    uiLayout?: UiLayout | null;
 }
 
 export interface SubjectRequest {

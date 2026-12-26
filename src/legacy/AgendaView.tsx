@@ -13,15 +13,15 @@ import { getSubjectColor } from "../utils/subjectColors";
 import { getPriorityColor } from "../utils/priorityColors";
 import { triggerHapticFeedback } from "../utils/feedback";
 import { DEFAULT_EVENT_COLOR } from "../utils/eventCategoryColors";
-import { DayOffIllustration } from "./illustrations/DayOffIllustration";
-import { DayPicker } from "./DayPicker";
+import { DayOffIllustration } from "../components/illustrations/DayOffIllustration";
+import { DayPicker } from "../components/DayPicker";
 import { parseIsoDate, toIsoDate, todayIso } from "../utils/dayHistory";
 
 // Only needed once the user opens the create/edit task modal from the
 // calendar — split out of the main AgendaView chunk, same pattern as the
 // dashboard's own on-demand modals (SettingsModal, TrashView, etc.).
-const CalendarTaskModal = lazy(() => import("./CalendarTaskModal").then(m => ({ default: m.CalendarTaskModal })));
-const CalendarEventModal = lazy(() => import("./CalendarEventModal").then(m => ({ default: m.CalendarEventModal })));
+const CalendarTaskModal = lazy(() => import("../components/CalendarTaskModal").then(m => ({ default: m.CalendarTaskModal })));
+const CalendarEventModal = lazy(() => import("../components/CalendarEventModal").then(m => ({ default: m.CalendarEventModal })));
 
 type ViewMode = "day" | "week" | "month";
 

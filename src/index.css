@@ -172,6 +172,91 @@ html.text-scale-large { --rc-font-scale: 1.125; }
   box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.35);
 }
 
+/* 3e. The new interface (CLAUDE.md, "Two interfaces"). The fonts, colors and
+   paper are redcheck-landing's (its src/styles/global.css), same names and
+   values. Adding them changes nothing by itself; the browser only downloads a
+   font once some text uses it. */
+@font-face {
+  font-family: "Fraunces";
+  src: url("/fonts/fraunces-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("/fonts/atkinson-hyperlegible-next-latin.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
+}
+
+/* Contrast limits: boli on mesa is 3.4:1 (strokes and text from 24px only);
+   hecho on papel is 2.6:1 (never text in light mode). --font-sans is left
+   alone on purpose, since it is what Legacy is written in. */
+@theme {
+  --color-mesa: #0b1120;
+  --color-carpeta: #111827;
+  --color-papel: #ffffff;
+  --color-boli: #cc2229;
+  --color-hecho: #00b87c;
+  --color-tinte: #f0f1f2;
+
+  --font-display: "Fraunces", Georgia, serif;
+  --font-text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+}
+
+/* Set by useNewUiClass while a new dashboard is mounted. Undoes the 80% of
+   rule #3, since Atkinson at that size is too small to read. */
+html.ui-new {
+  font-family: var(--font-text);
+  font-size: 100%;
+}
+
+/* Ruled paper, one 32px tile per line of text with the rule under its
+   baseline, so text on it needs a 32px line height. */
+.rc-paper {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='32'%3E%3Crect y='23' width='8' height='1' fill='%230b1120' fill-opacity='.06'/%3E%3C/svg%3E");
+  background-size: 8px 32px;
+}
+.dark .rc-paper {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='32'%3E%3Crect y='23' width='8' height='1' fill='%23ffffff' fill-opacity='.06'/%3E%3C/svg%3E");
+}
+
+/* Paper grain, a repeated tile and never a filter on the element, which would
+   be repainted on every scroll. */
+.rc-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .043 0 0 0 0 .067 0 0 0 0 .125 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.09'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+.dark .rc-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.09'/%3E%3C/svg%3E");
+}
+
+/* The pen (PenCheck.tsx). Hidden until its animation starts, because an empty
+   dash with round caps still paints a dot; both keyframes set it visible, so
+   the forwards fill keeps it shown. */
+@keyframes pen-draw {
+  from { stroke-dashoffset: 1; visibility: visible; }
+  to { stroke-dashoffset: 0; visibility: visible; }
+}
+.pen-stroke {
+  visibility: hidden;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: pen-draw var(--pen-duration, 0.3s) cubic-bezier(0.55, 0, 0.35, 1) var(--pen-delay, 0s) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pen-stroke {
+    visibility: visible;
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+}
+
 /* 4. Respect the OS-level "reduce motion" preference app-wide. The app has
    no per-component check for this (every animate- and transition- class is
    unconditional), so this is a single catch-all override instead of
